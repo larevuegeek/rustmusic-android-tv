@@ -1,0 +1,27 @@
+RustMusic per Android TV riproduce la tua libreria da RustMusic Server, il server musicale libero e gratuito che installi a casa tua (NAS, computer, Raspberry Pi…).
+
+Non hai ancora un server? Scegli «Nessun server? Prova la demo» nella prima schermata per scoprire l'app con una libreria demo.
+
+PENSATA PER IL TELECOMANDO
+• Connessione in pochi secondi con un codice di abbinamento, senza nient'altro da digitare
+• Navigazione con le frecce, copertine grandi, testi leggibili dal divano
+• Salvaschermo musicale: quando il telecomando resta fermo, la copertina riempie lo schermo, il vinile gira e compare l'ora
+
+QUALITÀ DA STUDIO
+• FLAC, ALAC, WAV, MP3, AAC, Opus… e persino DSD e SACD, convertiti al volo dal server
+• Badge Hi-Res e Lossless
+• Normalizzazione del volume, per brano o per album
+
+LA TUA LIBRERIA
+• Album, artisti, playlist e generi
+• Ricerca in tutta la libreria
+• Mix rinnovati ogni giorno: per te, per genere, per decennio, e i tuoi mix
+• Testi, coda di riproduzione, riproduzione casuale e ripetizione
+• Più profili di ascolto su un unico account
+
+PRIVACY AL PRIMO POSTO
+Nessuna pubblicità, nessun tracker, nessun dato inviato allo sviluppatore. L'app comunica solo con il tuo server.
+
+Libera e open source. Disponibile in italiano, inglese, francese, spagnolo e tedesco.
+
+Per ascoltare la tua musica serve RustMusic Server: visita rustmusic.dev per installarlo.
