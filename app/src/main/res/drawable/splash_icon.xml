@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Icône du splash système : le splash l'affiche sur 288 dp (viewport 108 → 1 unité = 2,667 dp).
+  Le carré fait 34,5 unités = 92 dp, exactement l'icône de SplashOverlay, au centre de l'écran :
+  l'animation Compose prend le relais sans saut.
+-->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path
+        android:fillColor="#FF000000"
+        android:pathData="M44.3,36.75h19.4a7.55,7.55 0,0 1,7.55 7.55v19.4a7.55,7.55 0,0 1,-7.55 7.55h-19.4a7.55,7.55 0,0 1,-7.55 -7.55v-19.4a7.55,7.55 0,0 1,7.55 -7.55z" />
+    <group
+        android:scaleX="0.0943"
+        android:scaleY="0.0943"
+        android:translateX="41.93"
+        android:translateY="41.93">
+        <path android:pathData="M232,128v56a24,24 0,0 1,-24 24h-16a24,24 0,0 1,-24 -24v-40a24,24 0,0 1,24 -24h23.65A87.71,87.71 0,0 0,128.68 40H128a88,88 0,0 0,-87.64 80H64a24,24 0,0 1,24 24v40a24,24 0,0 1,-24 24H48a24,24 0,0 1,-24 -24v-56a104.11,104.11 0,0 1,177.89 -73.34A103.4,103.4 0,0 1,232 128">
+            <aapt:attr name="android:fillColor">
+                <gradient android:type="linear" android:startX="128" android:startY="24" android:endX="128" android:endY="208">
+                    <item android:offset="0" android:color="#FF4ADE80" />
+                    <item android:offset="1" android:color="#FF16A34A" />
+                </gradient>
+            </aapt:attr>
+        </path>
+    </group>
+</vector>

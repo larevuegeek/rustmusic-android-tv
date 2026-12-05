@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Un serveur RustMusic tourne le plus souvent en HTTP sur le réseau local (NAS, Raspberry Pi) :
+     le trafic en clair est permis, HTTPS reste conseillé depuis l'extérieur. -->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="true">
+        <trust-anchors>
+            <certificates src="system" />
+            <certificates src="user" />
+        </trust-anchors>
+    </base-config>
+</network-security-config>
