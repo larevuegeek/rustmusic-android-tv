@@ -73,6 +73,7 @@ import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -81,6 +82,7 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import dev.rustmusic.android.R
 import dev.rustmusic.android.app
 import dev.rustmusic.android.data.LyricLine
 import dev.rustmusic.android.data.Track
@@ -174,20 +176,20 @@ fun PlayerScreen() {
             Spacer(Modifier.height(18.dp))
             Box(Modifier.fillMaxWidth()) {
                 Row(Modifier.align(Alignment.CenterStart), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Pill("Paroles", Icons.Rounded.Lyrics, panel == Panel.Lyrics) { panel = if (panel == Panel.Lyrics) Panel.None else Panel.Lyrics }
-                    Pill("File d'attente", Icons.Rounded.QueueMusic, false) { panel = Panel.Queue }
+                    Pill(stringResource(R.string.player_lyrics), Icons.Rounded.Lyrics, panel == Panel.Lyrics) { panel = if (panel == Panel.Lyrics) Panel.None else Panel.Lyrics }
+                    Pill(stringResource(R.string.player_queue), Icons.Rounded.QueueMusic, false) { panel = Panel.Queue }
                 }
                 // Au centre, seulement l'essentiel : précédent, lecture, suivant
                 Row(Modifier.align(Alignment.Center), horizontalArrangement = Arrangement.spacedBy(20.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Transport(Icons.Rounded.SkipPrevious, "Précédent", 52) { app.player.previous() }
+                    Transport(Icons.Rounded.SkipPrevious, stringResource(R.string.player_previous), 52) { app.player.previous() }
                     PlayButton(state.isPlaying, Modifier.focusRequester(playFocus)) { app.player.togglePlay() }
-                    Transport(Icons.Rounded.SkipNext, "Suivant", 52) { app.player.next() }
+                    Transport(Icons.Rounded.SkipNext, stringResource(R.string.player_next), 52) { app.player.next() }
                 }
                 Row(Modifier.align(Alignment.CenterEnd), horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Transport(Icons.Rounded.Shuffle, "Aléatoire", 44, state.shuffle) { app.player.toggleShuffle() }
-                    Transport(if (state.repeat == RepeatMode.ONE) Icons.Rounded.RepeatOne else Icons.Rounded.Repeat, "Répéter", 44, state.repeat != RepeatMode.OFF) { app.player.cycleRepeat() }
+                    Transport(Icons.Rounded.Shuffle, stringResource(R.string.player_shuffle), 44, state.shuffle) { app.player.toggleShuffle() }
+                    Transport(if (state.repeat == RepeatMode.ONE) Icons.Rounded.RepeatOne else Icons.Rounded.Repeat, stringResource(R.string.player_repeat), 44, state.repeat != RepeatMode.OFF) { app.player.cycleRepeat() }
                     LikeButton(track)
-                    Pill("Infos", Icons.Rounded.Info, false) { panel = Panel.Info }
+                    Pill(stringResource(R.string.player_info), Icons.Rounded.Info, false) { panel = Panel.Info }
                 }
             }
         }
@@ -203,11 +205,11 @@ fun PlayerScreen() {
 @Composable
 private fun TrackTitle(track: Track) {
     Column(Modifier.padding(top = 24.dp)) {
-        Eyebrow("En lecture sur ce téléviseur", color = SoftWhite.copy(alpha = 0.7f))
+        Eyebrow(stringResource(R.string.player_on_this_tv), color = SoftWhite.copy(alpha = 0.7f))
         Spacer(Modifier.height(10.dp))
         Text(track.title, color = SoftWhite, style = titleStyle(if (track.title.length <= 22) 42.sp else 32.sp), maxLines = 2, overflow = TextOverflow.Ellipsis)
         Spacer(Modifier.height(10.dp))
-        Text(track.artist ?: "Artiste inconnu", color = SoftWhite, style = sora(18.sp, FontWeight.SemiBold), maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Text(track.artist ?: stringResource(R.string.player_unknown_artist), color = SoftWhite, style = sora(18.sp, FontWeight.SemiBold), maxLines = 1, overflow = TextOverflow.Ellipsis)
         Text(listOfNotNull(track.album, track.year).joinToString(" · "), Modifier.padding(top = 4.dp), color = Dim, style = sora(14.sp), maxLines = 1, overflow = TextOverflow.Ellipsis)
         Row(Modifier.padding(top = 14.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             val q = track.quality()
@@ -227,7 +229,7 @@ private fun UpNext(next: Track?, modifier: Modifier) {
     ) {
         Artwork(next.thumbnailPath, next.album ?: next.title, Modifier.size(34.dp), RoundedCornerShape(6.dp))
         Column(Modifier.padding(start = 10.dp)) {
-            Text("À SUIVRE", color = SoftWhite.copy(alpha = 0.6f), style = sora(10.sp, FontWeight.SemiBold, 0.14.em))
+            Text(stringResource(R.string.player_up_next), color = SoftWhite.copy(alpha = 0.6f), style = sora(10.sp, FontWeight.SemiBold, 0.14.em))
             Text(
                 listOfNotNull(next.title, next.artist).joinToString(" · "), Modifier.width(220.dp),
                 color = SoftWhite, style = sora(12.5.sp, FontWeight.SemiBold), maxLines = 1, overflow = TextOverflow.Ellipsis,
@@ -293,7 +295,7 @@ private fun PlayButton(playing: Boolean, modifier: Modifier, onClick: () -> Unit
                 .background(FocusFill, CircleShape),
             contentAlignment = Alignment.Center,
         ) {
-            Icon(if (playing) Icons.Rounded.Pause else Icons.Rounded.PlayArrow, if (playing) "Pause" else "Lecture", Modifier.size(32.dp), tint = OnFocus)
+            Icon(if (playing) Icons.Rounded.Pause else Icons.Rounded.PlayArrow, stringResource(if (playing) R.string.player_pause else R.string.player_play), Modifier.size(32.dp), tint = OnFocus)
         }
     }
 }
@@ -407,12 +409,12 @@ private fun LyricsView(track: Track) {
             }
         }
         failed -> Column(Modifier.padding(top = 60.dp)) {
-            Text("Paroles indisponibles", color = SoftWhite, style = titleStyle(26.sp))
-            Text("Le serveur ne répond pas pour l'instant.", Modifier.padding(top = 8.dp), color = Dim, style = sora(14.sp))
+            Text(stringResource(R.string.player_lyrics_unavailable), color = SoftWhite, style = titleStyle(26.sp))
+            Text(stringResource(R.string.player_lyrics_no_response), Modifier.padding(top = 8.dp), color = Dim, style = sora(14.sp))
         }
         else -> Column(Modifier.padding(top = 60.dp)) {
-            Text("Pas de paroles", color = SoftWhite, style = titleStyle(26.sp))
-            Text("Ce morceau n'a pas de paroles sur le serveur.", Modifier.padding(top = 8.dp), color = Dim, style = sora(14.sp))
+            Text(stringResource(R.string.player_no_lyrics), color = SoftWhite, style = titleStyle(26.sp))
+            Text(stringResource(R.string.player_no_lyrics_desc), Modifier.padding(top = 8.dp), color = Dim, style = sora(14.sp))
         }
     }
 }
@@ -430,15 +432,15 @@ private fun QueuePanel(onDismiss: () -> Unit) {
                 Modifier.align(Alignment.CenterEnd).fillMaxHeight().padding(vertical = 27.dp).padding(end = 48.dp).width(400.dp)
                     .background(Color(0xF2131715), RoundedCornerShape(24.dp)).padding(vertical = 20.dp),
             ) {
-                Text("File d'attente", Modifier.padding(horizontal = 22.dp), color = SoftWhite, style = titleStyle(24.sp))
+                Text(stringResource(R.string.player_queue), Modifier.padding(horizontal = 22.dp), color = SoftWhite, style = titleStyle(24.sp))
                 Text(
                     when {
-                        state.repeat == RepeatMode.ONE -> "Ce morceau se répète"
-                        state.upNext.isEmpty() -> if (state.repeat == RepeatMode.ALL) "La file reprend au début" else "Rien après ce morceau"
+                        state.repeat == RepeatMode.ONE -> stringResource(R.string.player_queue_repeat_one)
+                        state.upNext.isEmpty() -> stringResource(if (state.repeat == RepeatMode.ALL) R.string.player_queue_restarts else R.string.player_queue_nothing_after)
                         // La liste montrée s'arrête à 200 : le compte, lui, porte sur toute la file
-                        state.upNext.size < 200 -> "${state.upNext.size} à suivre"
-                        !state.shuffle -> "${state.queue.size - state.index - 1} à suivre"
-                        else -> "Plus de 200 à suivre"
+                        state.upNext.size < 200 -> stringResource(R.string.player_queue_up_next, state.upNext.size)
+                        !state.shuffle -> stringResource(R.string.player_queue_up_next, state.queue.size - state.index - 1)
+                        else -> stringResource(R.string.player_queue_more_than, 200)
                     },
                     Modifier.padding(start = 22.dp, top = 4.dp, bottom = 12.dp), color = Dim, style = sora(13.sp),
                 )
@@ -481,19 +483,22 @@ private fun InfoPanel(track: Track, onDismiss: () -> Unit) {
     Dialog(onDismiss, DialogProperties(usePlatformDefaultWidth = false)) {
         Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.6f)), contentAlignment = Alignment.Center) {
             Column(Modifier.width(520.dp).background(Color(0xF2131715), RoundedCornerShape(24.dp)).padding(26.dp)) {
-                Text("Infos du morceau", color = SoftWhite, style = titleStyle(24.sp))
+                Text(stringResource(R.string.player_info_title), color = SoftWhite, style = titleStyle(24.sp))
                 Spacer(Modifier.height(16.dp))
+                val resolution = track.bitsPerSample?.let { b ->
+                    stringResource(R.string.player_info_resolution_value, b, track.sampleRate?.let { "%.1f kHz".format(it / 1000.0) } ?: "?")
+                }
                 val rows = listOfNotNull(
-                    "Titre" to track.title,
-                    track.artist?.let { "Artiste" to it },
-                    track.album?.let { "Album" to it },
-                    track.year?.let { "Année" to it },
-                    track.genre?.let { "Genre" to it },
-                    (track.audioFormat ?: track.extension)?.let { "Format" to it.uppercase() },
-                    track.bitsPerSample?.let { b -> "Résolution" to "$b bits · ${track.sampleRate?.let { "%.1f kHz".format(it / 1000.0) } ?: "?"}" },
-                    kbps(track.bitrate)?.let { "Débit" to "$it kbit/s" },
-                    track.fileSize?.let { "Taille" to formatBytes(it) },
-                    track.playCount.takeIf { it > 0 }?.let { "Écoutes" to it.toString() },
+                    stringResource(R.string.player_info_label_title) to track.title,
+                    track.artist?.let { stringResource(R.string.player_info_label_artist) to it },
+                    track.album?.let { stringResource(R.string.player_info_label_album) to it },
+                    track.year?.let { stringResource(R.string.player_info_label_year) to it },
+                    track.genre?.let { stringResource(R.string.player_info_label_genre) to it },
+                    (track.audioFormat ?: track.extension)?.let { stringResource(R.string.player_info_label_format) to it.uppercase() },
+                    resolution?.let { stringResource(R.string.player_info_label_resolution) to it },
+                    kbps(track.bitrate)?.let { stringResource(R.string.player_info_label_bitrate) to "$it kbit/s" },
+                    track.fileSize?.let { stringResource(R.string.player_info_label_size) to formatBytes(it) },
+                    track.playCount.takeIf { it > 0 }?.let { stringResource(R.string.player_info_label_plays) to it.toString() },
                 )
                 rows.forEach { (k, v) ->
                     Row(Modifier.padding(vertical = 5.dp)) {
@@ -502,7 +507,7 @@ private fun InfoPanel(track: Track, onDismiss: () -> Unit) {
                     }
                 }
                 Spacer(Modifier.height(16.dp))
-                MenuLine("Fermer", Icons.Rounded.Info, Modifier.focusRequester(first), onDismiss)
+                MenuLine(stringResource(R.string.player_close), Icons.Rounded.Info, Modifier.focusRequester(first), onDismiss)
             }
         }
         LaunchedEffect(Unit) { androidx.compose.runtime.withFrameNanos { }; runCatching { first.requestFocus() } }

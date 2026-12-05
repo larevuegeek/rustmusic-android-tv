@@ -33,17 +33,17 @@ val Emerald = Color(0xFF22C55E)
 val Gold = Color(0xFFE8C46A)
 
 /** Les couleurs d'accent proposées, comme dans RustMusic 0.5. */
-val AccentPresets = listOf(
-    "Vert" to Color(0xFF22C55E),
-    "Sarcelle" to Color(0xFF14B8A6),
-    "Cyan" to Color(0xFF06B6D4),
-    "Bleu" to Color(0xFF3B82F6),
-    "Indigo" to Color(0xFF6366F1),
-    "Violet" to Color(0xFFA855F7),
-    "Rose" to Color(0xFFEC4899),
-    "Rouge" to Color(0xFFEF4444),
-    "Orange" to Color(0xFFF97316),
-    "Ambre" to Color(0xFFF59E0B),
+val AccentPresets: List<Pair<Int, Color>> = listOf(
+    R.string.theme_accent_green to Color(0xFF22C55E),
+    R.string.theme_accent_teal to Color(0xFF14B8A6),
+    R.string.theme_accent_cyan to Color(0xFF06B6D4),
+    R.string.theme_accent_blue to Color(0xFF3B82F6),
+    R.string.theme_accent_indigo to Color(0xFF6366F1),
+    R.string.theme_accent_purple to Color(0xFFA855F7),
+    R.string.theme_accent_pink to Color(0xFFEC4899),
+    R.string.theme_accent_red to Color(0xFFEF4444),
+    R.string.theme_accent_orange to Color(0xFFF97316),
+    R.string.theme_accent_amber to Color(0xFFF59E0B),
 )
 
 /** Thème choisi dans les réglages. */

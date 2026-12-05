@@ -3,6 +3,7 @@ package dev.rustmusic.android.playback
 import android.content.Context
 import androidx.media3.common.PlaybackException
 import androidx.media3.common.Player
+import dev.rustmusic.android.R
 import dev.rustmusic.android.data.ApiClient
 import dev.rustmusic.android.data.NetworkDevice
 import dev.rustmusic.android.data.NetworkSettings
@@ -10,6 +11,7 @@ import dev.rustmusic.android.data.Repository
 import dev.rustmusic.android.data.Track
 import dev.rustmusic.android.data.catching
 import dev.rustmusic.android.data.readable
+import dev.rustmusic.android.text
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.Dispatchers
@@ -192,7 +194,7 @@ class PlayerConnection(
         consecutiveErrors++
         if (consecutiveErrors >= c.mediaItemCount.coerceIn(1, MAX_CONSECUTIVE_ERRORS)) {
             consecutiveErrors = 0
-            feed.errors.tryEmit(if (network) "Hors ligne : lecture arrêtée" else "Lecture impossible : lecture arrêtée")
+            feed.errors.tryEmit(text(if (network) R.string.playback_offline_stopped else R.string.playback_failed_stopped))
             return
         }
         if (network) {
@@ -200,20 +202,20 @@ class PlayerConnection(
             // aller au prochain, plutôt que d'enchaîner les erreurs sur toute la file
             val next = nextCached(c)
             if (next != null) {
-                feed.errors.tryEmit("Hors ligne : passage au prochain morceau déjà écouté")
+                feed.errors.tryEmit(text(R.string.playback_offline_skip_cached))
                 c.seekTo(next, 0); c.prepare(); c.play()
             } else {
-                feed.errors.tryEmit("Hors ligne : aucun morceau suivant n'est gardé sur le téléphone")
+                feed.errors.tryEmit(text(R.string.playback_offline_none_cached))
             }
             return
         }
         val message = when (error.errorCode) {
-            PlaybackException.ERROR_CODE_IO_BAD_HTTP_STATUS -> "Le serveur a refusé ce morceau"
+            PlaybackException.ERROR_CODE_IO_BAD_HTTP_STATUS -> R.string.playback_err_server_refused
             PlaybackException.ERROR_CODE_DECODING_FORMAT_UNSUPPORTED,
-            PlaybackException.ERROR_CODE_DECODER_INIT_FAILED -> "Format non pris en charge par ce téléphone"
-            else -> "Lecture impossible"
+            PlaybackException.ERROR_CODE_DECODER_INIT_FAILED -> R.string.playback_err_format
+            else -> R.string.playback_err_failed
         }
-        feed.errors.tryEmit(message)
+        feed.errors.tryEmit(text(message))
         // Passer au suivant plutôt que rester bloqué
         if (c.hasNextMediaItem()) { c.seekToNextMediaItem(); c.prepare(); c.play() }
     }

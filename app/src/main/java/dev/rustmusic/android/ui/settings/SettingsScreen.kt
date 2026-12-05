@@ -41,6 +41,7 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -50,10 +51,12 @@ import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.rustmusic.android.BuildConfig
+import dev.rustmusic.android.R
 import dev.rustmusic.android.app
 import dev.rustmusic.android.data.RefreshRequest
 import dev.rustmusic.android.data.StreamQuality
 import dev.rustmusic.android.data.catching
+import dev.rustmusic.android.quantity
 import dev.rustmusic.android.playback.Normalization
 import dev.rustmusic.android.ui.LocalProfil
 import dev.rustmusic.android.ui.components.Load
@@ -98,14 +101,15 @@ fun SettingsScreen() {
         Box(Modifier.offset((-160).dp, (-200).dp).size(520.dp).background(Brush.radialGradient(listOf(Rm.colors.accent.copy(alpha = 0.12f), Color.Transparent))))
         CompositionLocalProvider(LocalBringIntoViewSpec provides remember { PivotSpec(0.45f) }) {
             LazyColumn(Modifier.fillMaxSize(), contentPadding = androidx.compose.foundation.layout.PaddingValues(start = ContentStart, end = 200.dp, top = ContentTop, bottom = 48.dp)) {
-                item { Text("Réglages", Modifier.padding(bottom = 18.dp), color = SoftWhite, style = titleStyle(30.sp)) }
+                item { Text(stringResource(R.string.settings_title), Modifier.padding(bottom = 18.dp), color = SoftWhite, style = titleStyle(30.sp)) }
 
-                item { Group("Écoute") }
+                item { Group(stringResource(R.string.settings_group_listening)) }
                 item {
                     val profils = (me.state as? Load.Ok)?.value?.profils.orEmpty()
-                    SettingLine("Profil", profil?.name ?: "…", Modifier.remembered(memory, "profil")) {
+                    val dialogTitle = stringResource(R.string.settings_profile_dialog)
+                    SettingLine(stringResource(R.string.settings_profile), profil?.name ?: "…", Modifier.remembered(memory, "profil")) {
                         if (profils.size > 1) choice = Choice(
-                            "Profil d'écoute", profils.map { it.name to it.role.ifBlank { null } }, profils.indexOfFirst { it.id == session.profilId },
+                            dialogTitle, profils.map { it.name to it.role.ifBlank { null } }, profils.indexOfFirst { it.id == session.profilId },
                         ) { i ->
                             val p = profils[i]
                             if (p.id != session.profilId) app.scope.launch {
@@ -120,28 +124,31 @@ fun SettingsScreen() {
                 item {
                     val libs = (libraries.state as? Load.Ok)?.value.orEmpty()
                     val active = libs.firstOrNull { it.id == session.libraryId } ?: libs.firstOrNull { it.isDefault } ?: libs.firstOrNull()
-                    SettingLine("Bibliothèque", active?.name ?: "…", Modifier.remembered(memory, "library")) {
-                        if (libs.size > 1) choice = Choice("Bibliothèque", libs.map { it.name to "${it.totalAlbums} albums" }, libs.indexOf(active)) { i ->
+                    val title = stringResource(R.string.settings_library)
+                    SettingLine(title, active?.name ?: "…", Modifier.remembered(memory, "library")) {
+                        if (libs.size > 1) choice = Choice(title, libs.map { it.name to quantity(R.plurals.common_albums, it.totalAlbums) }, libs.indexOf(active)) { i ->
                             scope.launch { app.store.update { it.copy(libraryId = libs[i].id) } }
                         }
                     }
                 }
                 item {
-                    SettingLine("Qualité de lecture", session.wifiQuality.label, Modifier.remembered(memory, "quality")) {
-                        choice = Choice("Qualité de lecture", StreamQuality.entries.map { it.label to it.detail }, session.wifiQuality.ordinal) { i ->
+                    val title = stringResource(R.string.settings_quality)
+                    SettingLine(title, session.wifiQuality.label, Modifier.remembered(memory, "quality")) {
+                        choice = Choice(title, StreamQuality.entries.map { it.label to it.detail }, session.wifiQuality.ordinal) { i ->
                             scope.launch { app.store.update { it.copy(wifiQuality = StreamQuality.entries[i], cellularQuality = StreamQuality.entries[i]) } }
                         }
                     }
                 }
                 item {
-                    SettingLine("Normalisation du volume", session.normalization.label, Modifier.remembered(memory, "norm")) {
-                        choice = Choice("Normalisation du volume", Normalization.entries.map { it.label to it.detail }, session.normalization.ordinal) { i ->
+                    val title = stringResource(R.string.settings_normalization)
+                    SettingLine(title, session.normalization.label, Modifier.remembered(memory, "norm")) {
+                        choice = Choice(title, Normalization.entries.map { it.label to it.detail }, session.normalization.ordinal) { i ->
                             scope.launch { app.store.update { it.copy(normalization = Normalization.entries[i]) } }
                         }
                     }
                 }
 
-                item { Group("Apparence") }
+                item { Group(stringResource(R.string.settings_group_appearance)) }
                 item {
                     val current = parseColor(session.accent) ?: AccentPresets.first().second
                     // En entrant dans la rangée, on arrive sur la couleur choisie, pas sur la plus proche
@@ -152,10 +159,11 @@ fun SettingsScreen() {
                             .focusGroup(),
                         horizontalArrangement = Arrangement.spacedBy(12.dp),
                     ) {
-                        AccentPresets.forEach { (name, color) ->
+                        AccentPresets.forEach { (nameRes, color) ->
+                            val name = stringResource(nameRes)
                             TvFocusable(
                                 { scope.launch { app.store.update { it.copy(accent = color.toHex()) } } },
-                                Modifier.size(40.dp).remembered(memory, "accent:$name").then(if (color == current) Modifier.focusRequester(chosen) else Modifier),
+                                Modifier.size(40.dp).remembered(memory, "accent:$nameRes").then(if (color == current) Modifier.focusRequester(chosen) else Modifier),
                                 CircleShape, focusedScale = 1.2f, ring = true,
                             ) {
                                 Box(Modifier.fillMaxSize().background(color), contentAlignment = Alignment.Center) {
@@ -166,13 +174,13 @@ fun SettingsScreen() {
                     }
                 }
 
-                item { Group("Serveur") }
+                item { Group(stringResource(R.string.settings_group_server)) }
                 item {
                     Column(Modifier.padding(vertical = 6.dp)) {
-                        Text(session.serverName ?: "Serveur RustMusic", color = SoftWhite, style = sora(15.sp, FontWeight.SemiBold))
+                        Text(session.serverName ?: stringResource(R.string.settings_server_fallback), color = SoftWhite, style = sora(15.sp, FontWeight.SemiBold))
                         Text(session.serverUrl ?: "", color = Dim, style = mono(12.sp))
                         (me.state as? Load.Ok)?.value?.user?.let { u ->
-                            Text("Compte : ${u.displayName ?: u.username}", Modifier.padding(top = 4.dp), color = Dim, style = sora(12.5.sp))
+                            Text(stringResource(R.string.settings_account, u.displayName ?: u.username), Modifier.padding(top = 4.dp), color = Dim, style = sora(12.5.sp))
                         }
                     }
                 }
@@ -180,12 +188,12 @@ fun SettingsScreen() {
                     TvFocusable({ confirmLogout = true }, Modifier.padding(top = 8.dp).remembered(memory, "logout"), RoundedCornerShape(22.dp), focusedScale = 1.05f) { focused ->
                         Row(Modifier.background(if (focused) FocusFill else Color.White.copy(alpha = 0.07f)).padding(horizontal = 20.dp, vertical = 11.dp), verticalAlignment = Alignment.CenterVertically) {
                             Icon(Icons.AutoMirrored.Rounded.Logout, null, Modifier.size(18.dp), tint = if (focused) OnFocus else Rm.colors.danger)
-                            Text("Déconnecter cette TV", Modifier.padding(start = 10.dp), color = if (focused) OnFocus else Rm.colors.danger, style = sora(14.sp, FontWeight.Bold))
+                            Text(stringResource(R.string.settings_logout), Modifier.padding(start = 10.dp), color = if (focused) OnFocus else Rm.colors.danger, style = sora(14.sp, FontWeight.Bold))
                         }
                     }
                 }
                 item {
-                    Text("RustMusic pour Android TV ${BuildConfig.VERSION_NAME}", Modifier.padding(top = 30.dp), color = Faint, style = mono(11.sp))
+                    Text(stringResource(R.string.settings_version, BuildConfig.VERSION_NAME), Modifier.padding(top = 30.dp), color = Faint, style = mono(11.sp))
                 }
             }
         }
@@ -193,8 +201,8 @@ fun SettingsScreen() {
 
     choice?.let { c -> ChoiceDialog(c) { choice = null } }
     if (confirmLogout) ConfirmDialog(
-        "Déconnecter cette TV ?", "Elle sera retirée des appareils connectés de votre compte. Il faudra un nouveau code pour la reconnecter.",
-        "Déconnecter", onDismiss = { confirmLogout = false },
+        stringResource(R.string.settings_logout_confirm_title), stringResource(R.string.settings_logout_confirm_text),
+        stringResource(R.string.settings_logout_confirm), onDismiss = { confirmLogout = false },
     ) {
         confirmLogout = false
         val refresh = app.store.current.refreshToken
@@ -265,7 +273,7 @@ private fun ConfirmDialog(title: String, text: String, confirm: String, onDismis
                 Text(title, color = SoftWhite, style = titleStyle(22.sp))
                 Text(text, Modifier.padding(top = 10.dp), color = Dim, style = sora(14.sp, line = 21.sp))
                 Row(Modifier.padding(top = 22.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    dev.rustmusic.android.ui.tv.TvButton("Annuler", onDismiss, Modifier.focusRequester(cancel))
+                    dev.rustmusic.android.ui.tv.TvButton(stringResource(R.string.settings_cancel), onDismiss, Modifier.focusRequester(cancel))
                     dev.rustmusic.android.ui.tv.TvButton(confirm, onConfirm, kind = dev.rustmusic.android.ui.tv.ButtonKind.Accent)
                 }
             }

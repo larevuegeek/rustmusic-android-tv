@@ -2,6 +2,8 @@ package dev.rustmusic.android.data
 
 import android.os.Build
 import dev.rustmusic.android.BuildConfig
+import dev.rustmusic.android.R
+import dev.rustmusic.android.text
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.SharedFlow
@@ -57,7 +59,7 @@ class ApiClient(private val store: SessionStore, val reach: Reachability, cacheD
     private val rewriteHost = Interceptor { chain ->
         val request = chain.request()
         if (request.url.host != PLACEHOLDER_HOST) return@Interceptor chain.proceed(request)
-        val base = server() ?: throw IOException("Aucun serveur configuré")
+        val base = server() ?: throw IOException(text(R.string.data_err_no_server))
         val url = base.newBuilder()
             .addPathSegments(request.url.encodedPath.trimStart('/'))
             .encodedQuery(request.url.encodedQuery)
@@ -81,6 +83,8 @@ class ApiClient(private val store: SessionStore, val reach: Reachability, cacheD
             session.profilId?.let { builder.header("X-Profil-Id", it.toString()) }
             session.sessionId?.let { builder.header("X-RustMusic-Session", it) }
             builder.header("X-RustMusic-Codecs", SUPPORTED_CODECS)
+            // Les messages du serveur, dans la langue du téléviseur s'il la connaît
+            builder.header("Accept-Language", java.util.Locale.getDefault().toLanguageTag())
         }
         chain.proceed(builder.build())
     }
@@ -194,7 +198,7 @@ class ApiClient(private val store: SessionStore, val reach: Reachability, cacheD
                     // (en erreur réseau : le cache hors ligne peut encore servir, et rien ne se lit comme un refus)
                     Refresh.Failed -> {
                         response.close()
-                        throw IOException("Session non renouvelée : serveur injoignable")
+                        throw IOException(text(R.string.data_err_session_not_renewed))
                     }
                 }
             }
@@ -292,11 +296,11 @@ class ApiClient(private val store: SessionStore, val reach: Reachability, cacheD
             try {
                 val url = candidate.toHttpUrlOrNull() ?: continue
                 bare.newCall(serverInfoRequest(url)).execute().use { res ->
-                    if (!res.isSuccessful) throw IOException("Réponse HTTP ${res.code}")
+                    if (!res.isSuccessful) throw IOException(text(R.string.data_err_http_status, res.code))
                     val info = AppJson.decodeFromString(Envelope.serializer(ServerInfo.serializer()), res.body.string()).data
-                        ?: throw IOException("Réponse inattendue")
+                        ?: throw IOException(text(R.string.data_err_unexpected_response))
                     if (info.product != null && info.product != "rustmusic-server") {
-                        throw IOException("Ce n'est pas un serveur RustMusic")
+                        throw IOException(text(R.string.data_err_not_rustmusic))
                     }
                     return@withContext candidate.trimEnd('/') to info
                 }
@@ -304,7 +308,7 @@ class ApiClient(private val store: SessionStore, val reach: Reachability, cacheD
                 lastError = e
             }
         }
-        throw lastError ?: IllegalArgumentException("Adresse invalide")
+        throw lastError ?: IllegalArgumentException(text(R.string.data_err_invalid_address))
     }
 
     private fun normalizeCandidates(raw: String): List<String> {

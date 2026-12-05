@@ -30,11 +30,15 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
+import androidx.annotation.StringRes
+import dev.rustmusic.android.R
 import dev.rustmusic.android.app
 import dev.rustmusic.android.data.Album
 import dev.rustmusic.android.data.Artist
@@ -48,7 +52,7 @@ import dev.rustmusic.android.ui.components.Artwork
 import dev.rustmusic.android.ui.components.Load
 import dev.rustmusic.android.ui.components.Mosaic
 import dev.rustmusic.android.ui.components.coverShadow
-import dev.rustmusic.android.ui.components.plural
+import dev.rustmusic.android.ui.components.formatCount
 import dev.rustmusic.android.ui.components.quality
 import dev.rustmusic.android.ui.components.rememberLoad
 import dev.rustmusic.android.ui.theme.SoftWhite
@@ -86,11 +90,18 @@ private fun Meta(text: String) = Text(text, color = Dim, style = sora(13.sp), ma
 @Composable
 private fun PlayButtons(tracks: List<Track>, memory: FocusMemory) {
     val nav = LocalNav.current
-    TvButton("Lire", { nav.play(tracks) }, Modifier.remembered(memory, "play"), Icons.Rounded.PlayArrow, ButtonKind.Accent)
-    TvButton("Aléatoire", { nav.play(tracks, shuffle = true) }, Modifier.remembered(memory, "shuffle"), Icons.Rounded.Shuffle)
+    TvButton(stringResource(R.string.detail_play), { nav.play(tracks) }, Modifier.remembered(memory, "play"), Icons.Rounded.PlayArrow, ButtonKind.Accent)
+    TvButton(stringResource(R.string.detail_shuffle), { nav.play(tracks, shuffle = true) }, Modifier.remembered(memory, "shuffle"), Icons.Rounded.Shuffle)
 }
 
-private val AlbumKinds = mapOf("album" to "Album", "ep" to "EP", "single" to "Single", "compilation" to "Compilation", "live" to "Live")
+private val AlbumKinds = mapOf(
+    "album" to R.string.detail_kind_album, "ep" to R.string.detail_kind_ep, "single" to R.string.detail_kind_single,
+    "compilation" to R.string.detail_kind_compilation, "live" to R.string.detail_kind_live,
+)
+
+/** « 12 titres » : le nombre groupé selon la langue, puis le mot accordé. */
+@Composable
+private fun trackCount(n: Int): String = pluralStringResource(R.plurals.common_tracks, n, formatCount(n.toLong()))
 
 // ─── Album ───
 
@@ -117,13 +128,14 @@ fun AlbumScreen(libraryId: Long, id: String) {
             backdrop = { PosterBackdrop(a.cover, a.title) },
             header = {
                 PosterHeader(
-                    eyebrow = listOfNotNull(AlbumKinds[a.albumType.lowercase()] ?: "Album", a.year?.toString()).joinToString(" · "),
+                    eyebrow = listOfNotNull(stringResource(AlbumKinds[a.albumType.lowercase()] ?: R.string.detail_kind_album), a.year?.toString()).joinToString(" · "),
                     title = a.title,
                     byline = {
-                        Byline(a.artist.ifBlank { "Artiste inconnu" }, d.artist?.thumbnailPath, a.artistId?.let { artistId -> { nav.open(ArtistRoute(libraryId, artistId)) } })
+                        val unknown = stringResource(R.string.detail_unknown_artist)
+                        Byline(a.artist.ifBlank { unknown }, d.artist?.thumbnailPath, a.artistId?.let { artistId -> { nav.open(ArtistRoute(libraryId, artistId)) } })
                     },
                     meta = {
-                        Meta(listOfNotNull(a.genre, plural(d.tracks.size.toLong(), "titre", "titres"), totalDuration(d.tracks)).joinToString(" · "))
+                        Meta(listOfNotNull(a.genre, trackCount(d.tracks.size), totalDuration(d.tracks)).joinToString(" · "))
                         QualityChip(a.quality() ?: d.tracks.firstOrNull()?.quality())
                     },
                     buttons = { PlayButtons(d.tracks, memory) },
@@ -149,10 +161,10 @@ fun PlaylistScreen(id: Long) {
             backdrop = { PosterBackdrop(covers.firstOrNull() ?: p.cover, p.name) },
             header = {
                 PosterHeader(
-                    eyebrow = if (p.isSmart) "Playlist intelligente" else "Playlist",
+                    eyebrow = stringResource(if (p.isSmart) R.string.detail_smart_playlist else R.string.detail_playlist),
                     title = p.name,
                     byline = p.description?.takeIf { it.isNotBlank() }?.let { { Text(it, color = Dim, style = sora(14.sp), maxLines = 2) } },
-                    meta = { Meta("${plural(tracks.size.toLong(), "titre", "titres")} · ${totalDuration(tracks)}") },
+                    meta = { Meta("${trackCount(tracks.size)} · ${totalDuration(tracks)}") },
                     buttons = { PlayButtons(tracks, memory) },
                     art = { CollectionArt(covers, p.cover, p.name, parseColor(p.color)) },
                 )
@@ -175,9 +187,9 @@ fun LikedScreen() {
             backdrop = { PosterBackdrop(null, "liked", Brush.radialGradient(listOf(Color(0xFF22C55E).copy(alpha = 0.6f), Color.Transparent))) },
             header = {
                 PosterHeader(
-                    eyebrow = "Vos favoris",
-                    title = "Titres aimés",
-                    meta = { Meta("${plural(tracks.size.toLong(), "titre", "titres")} · ${totalDuration(tracks)}") },
+                    eyebrow = stringResource(R.string.detail_your_favorites),
+                    title = stringResource(R.string.detail_liked_title),
+                    meta = { Meta("${trackCount(tracks.size)} · ${totalDuration(tracks)}") },
                     buttons = { PlayButtons(tracks, memory) },
                     art = {
                         Box(
@@ -206,9 +218,9 @@ fun GenreScreen(name: String) {
             backdrop = { PosterBackdrop(covers.firstOrNull(), name) },
             header = {
                 PosterHeader(
-                    eyebrow = "Genre",
+                    eyebrow = stringResource(R.string.detail_genre),
                     title = name,
-                    meta = { Meta("${plural(tracks.size.toLong(), "titre", "titres")} · ${plural(artists, "artiste", "artistes")}") },
+                    meta = { Meta("${trackCount(tracks.size)} · ${pluralStringResource(R.plurals.common_artists, artists.toInt(), formatCount(artists))}") },
                     buttons = { PlayButtons(tracks, memory) },
                     art = { CollectionArt(covers, null, name, null) },
                 )
@@ -236,10 +248,10 @@ fun MixScreen(route: MixRoute) {
                     eyebrow = route.tag,
                     title = route.title,
                     byline = { Text(route.subtitle, color = Dim, style = sora(14.sp), maxLines = 2) },
-                    meta = { Meta("${plural(tracks.size.toLong(), "titre", "titres")} · ${totalDuration(tracks)}") },
+                    meta = { Meta("${trackCount(tracks.size)} · ${totalDuration(tracks)}") },
                     buttons = {
                         PlayButtons(tracks, memory)
-                        TvButton("Nouveau tirage", { fresh.intValue++ }, Modifier.remembered(memory, "fresh"), Icons.Rounded.Refresh)
+                        TvButton(stringResource(R.string.detail_new_draw), { fresh.intValue++ }, Modifier.remembered(memory, "fresh"), Icons.Rounded.Refresh)
                     },
                     art = {
                         Box(Modifier.size(232.dp).coverShadow(RoundedCornerShape(14.dp), 22.dp).background(mixBrush(route.hue), RoundedCornerShape(14.dp))) {
@@ -282,18 +294,18 @@ fun ArtistScreen(libraryId: Long, id: String) {
         CollectionPage(
             top, memory,
             numbered = false,
-            tracksTitle = if (top.isNotEmpty()) "Titres populaires" else null,
+            tracksTitle = if (top.isNotEmpty()) stringResource(R.string.detail_popular_tracks) else null,
             backdrop = { PosterBackdrop(p.artist.thumbnailPath ?: p.albums.firstOrNull()?.cover, p.artist.name) },
             header = {
                 PosterHeader(
-                    eyebrow = "Artiste",
+                    eyebrow = stringResource(R.string.detail_artist),
                     title = p.artist.name,
                     meta = {
-                        Meta(listOf(plural(p.albums.size.toLong(), "album", "albums"), plural(p.allTracks.size.toLong(), "titre", "titres")).joinToString(" · "))
+                        Meta(listOf(pluralStringResource(R.plurals.common_albums, p.albums.size, formatCount(p.albums.size.toLong())), trackCount(p.allTracks.size)).joinToString(" · "))
                     },
                     buttons = {
-                        TvButton("Lire", { nav.play(top.ifEmpty { p.allTracks }) }, Modifier.remembered(memory, "play"), Icons.Rounded.PlayArrow, ButtonKind.Accent)
-                        TvButton("Aléatoire", { nav.play(p.allTracks, shuffle = true) }, Modifier.remembered(memory, "shuffle"), Icons.Rounded.Shuffle)
+                        TvButton(stringResource(R.string.detail_play), { nav.play(top.ifEmpty { p.allTracks }) }, Modifier.remembered(memory, "play"), Icons.Rounded.PlayArrow, ButtonKind.Accent)
+                        TvButton(stringResource(R.string.detail_shuffle), { nav.play(p.allTracks, shuffle = true) }, Modifier.remembered(memory, "shuffle"), Icons.Rounded.Shuffle)
                     },
                     art = {
                         Artwork(
@@ -304,9 +316,9 @@ fun ArtistScreen(libraryId: Long, id: String) {
                 )
             },
             after = {
-                fun albums(key: String, title: String, list: List<Album>) {
+                fun albums(key: String, @StringRes title: Int, list: List<Album>) {
                     if (list.isEmpty()) return
-                    item(key = "$key-h") { SectionTitle(title, Modifier.padding(top = 26.dp)) }
+                    item(key = "$key-h") { SectionTitle(stringResource(title), Modifier.padding(top = 26.dp)) }
                     item(key = key) {
                         TvRow {
                             items(list, key = { it.id }) { a ->
@@ -320,10 +332,10 @@ fun ArtistScreen(libraryId: Long, id: String) {
                         }
                     }
                 }
-                albums("albums", "Albums", p.albums)
-                albums("appears", "Apparitions", p.appearsOn)
+                albums("albums", R.string.detail_albums, p.albums)
+                albums("appears", R.string.detail_appears_on, p.appearsOn)
                 if (p.similar.isNotEmpty()) {
-                    item(key = "similar-h") { SectionTitle("Artistes similaires", Modifier.padding(top = 26.dp)) }
+                    item(key = "similar-h") { SectionTitle(stringResource(R.string.detail_similar_artists), Modifier.padding(top = 26.dp)) }
                     item(key = "similar") {
                         TvRow {
                             items(p.similar, key = { it.id }) { s ->

@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Textes des données et de la lecture : erreurs, mix, réglages audio, Android Auto -->
+<resources>
+    <!-- Données : erreurs du client et du dépôt -->
+    <string name="data_err_no_server">Kein Server konfiguriert</string>
+    <string name="data_err_session_not_renewed">Sitzung nicht erneuert: Server nicht erreichbar</string>
+    <string name="data_err_http_status">HTTP-Antwort %1$d</string>
+    <string name="data_err_unexpected_response">Unerwartete Antwort</string>
+    <string name="data_err_not_rustmusic">Das ist kein RustMusic-Server</string>
+    <string name="data_err_invalid_address">Ungültige Adresse</string>
+    <string name="data_err_no_library">Keine Bibliothek in diesem Profil</string>
+    <string name="data_err_mix_refused">Mix abgelehnt</string>
+    <string name="data_err_track_not_in_playlist">Titel nicht in der Playlist gefunden</string>
+    <string name="data_err_delete_refused">Löschen abgelehnt</string>
+    <!-- Qualité d'écoute (réglages) -->
+    <string name="data_quality_lossless">Verlustfrei</string>
+    <string name="data_quality_lossless_detail">Originaldatei, oder FLAC, wenn das Format nicht abgespielt werden kann</string>
+    <string name="data_quality_high">Hohe Qualität</string>
+    <string name="data_quality_efficient">Datensparmodus</string>
+    <string name="data_quality_aac">AAC %1$d kbit/s</string>
+    <!-- Catalogue des mix -->
+    <string name="mix_rediscover_title">Wiederentdecken</string>
+    <string name="mix_rediscover_subtitle">Titel, die du lange nicht gehört hast</string>
+    <string name="mix_rediscover_tag">VERGESSEN</string>
+    <string name="mix_hires_title">Hi-Res</string>
+    <string name="mix_hires_subtitle">Studioqualität, 24 Bit und mehr</string>
+    <string name="mix_hires_tag">24 BIT +</string>
+    <string name="mix_shuffle_title">Zufällig</string>
+    <string name="mix_shuffle_subtitle">Deine ganze Bibliothek, gemischt</string>
+    <string name="mix_shuffle_tag">ZUFALL</string>
+    <!-- %1$s : « 120 titres », %2$s : « 14 artistes » -->
+    <string name="mix_genre_subtitle">%1$s · %2$s</string>
+    <string name="mix_genre_tag">GENRE</string>
+    <!-- %1$s : « 14 artistes » (la fin du sous-titre du mix de genre) -->
+    <string name="mix_daily_subtitle">Mix des Tages · %1$s</string>
+    <!-- %1$d : 60 (années 1910 à 1990), sinon la décennie entière (1900, 2000, 2010) -->
+    <string name="mix_decade_title">Die %1$der</string>
+    <!-- %1$s : « 12 albums », %2$d et %3$d : les années de début et de fin -->
+    <string name="mix_decade_subtitle">%1$s von %2$d bis %3$d</string>
+    <!-- Lecture : messages d'erreur -->
+    <string name="playback_offline_stopped">Offline: Wiedergabe gestoppt</string>
+    <string name="playback_failed_stopped">Wiedergabe nicht möglich: Wiedergabe gestoppt</string>
+    <string name="playback_offline_skip_cached">Offline: weiter zum nächsten bereits gehörten Titel</string>
+    <string name="playback_offline_none_cached">Offline: Keiner der nächsten Titel ist auf diesem Fernseher gespeichert</string>
+    <string name="playback_err_server_refused">Der Server hat diesen Titel abgelehnt</string>
+    <string name="playback_err_format">Format wird von diesem Fernseher nicht unterstützt</string>
+    <string name="playback_err_failed">Wiedergabe nicht möglich</string>
+    <!-- %1$s : le nom de l'appareil, sinon playback_remote_device_fallback -->
+    <string name="playback_remote_unavailable">Nicht verfügbar während der Wiedergabe auf %1$s</string>
+    <string name="playback_remote_device_fallback">einem Netzwerkgerät</string>
+    <!-- Normalisation du volume (réglages) -->
+    <string name="playback_norm_off">Aus</string>
+    <string name="playback_norm_off_detail">Die Originallautstärke jeder Datei</string>
+    <string name="playback_norm_track">Pro Titel</string>
+    <string name="playback_norm_track_detail">Jeder Titel auf demselben Pegel: ideal für Zufallswiedergabe</string>
+    <string name="playback_norm_album">Pro Album</string>
+    <string name="playback_norm_album_detail">Bewahrt die gewollten Unterschiede zwischen den Titeln eines Albums</string>
+    <!-- Android Auto : onglets, dossiers et groupes -->
+    <string name="auto_tab_listen">Anhören</string>
+    <string name="auto_tab_mixes">Mixe</string>
+    <string name="auto_tab_playlists">Playlists</string>
+    <string name="auto_tab_library">Bibliothek</string>
+    <string name="auto_recently_added">Kürzlich hinzugefügt</string>
+    <string name="auto_artists">Künstler</string>
+    <string name="auto_genres">Genres</string>
+    <string name="auto_group_resume">Weiterhören</string>
+    <string name="auto_group_recent">Zuletzt gehört</string>
+    <string name="auto_group_for_you">Für dich</string>
+    <string name="auto_your_mix">Dein Mix</string>
+    <string name="auto_group_your_mixes">Deine Mixe</string>
+    <string name="auto_group_by_genre">Nach Genre</string>
+    <string name="auto_group_decades">Durch die Jahrzehnte</string>
+    <string name="auto_liked">Favorisierte Titel</string>
+    <string name="auto_liked_subtitle">Deine Favoriten</string>
+</resources>

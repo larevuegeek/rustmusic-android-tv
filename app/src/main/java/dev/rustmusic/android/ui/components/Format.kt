@@ -1,12 +1,15 @@
 package dev.rustmusic.android.ui.components
 
+import dev.rustmusic.android.R
+import dev.rustmusic.android.Texts
+import dev.rustmusic.android.text
 import java.text.BreakIterator
+import java.text.DecimalFormatSymbols
+import java.text.NumberFormat
 import java.util.Locale
 
-// Les textes chiffrés de l'app, à la française : virgule décimale, espace fine insécable (U+202F)
-// entre les milliers, unités abrégées (« min », « Mo », « kHz »).
-
-private const val THIN_SPACE = ' '
+// Les textes chiffrés de l'app, dans la langue du téléviseur : séparateurs décimal et de milliers
+// de la langue (en français, virgule et espace fine insécable), unités abrégées (« min », « Mo »).
 
 /** « 3:51 », « 1:02:03 » : une position ou une durée de morceau ; absente ou négative, « 0:00 ». */
 fun formatTime(seconds: Double?): String {
@@ -25,23 +28,21 @@ fun formatLongDuration(seconds: Double, compact: Boolean = false, days: Boolean 
     val minutes = (seconds / 60).toLong()
     val hours = minutes / 60
     return when {
-        days && hours >= 48 -> "${hours / 24} j ${hours % 24} h"
-        hours == 0L -> "$minutes min"
-        compact -> "$hours h ${(minutes % 60).toString().padStart(2, '0')}"
-        else -> "$hours h ${minutes % 60} min"
+        days && hours >= 48 -> text(R.string.common_dur_d_h, hours / 24, hours % 24)
+        hours == 0L -> text(R.string.common_dur_min, minutes)
+        compact -> text(R.string.common_dur_h_compact, hours, minutes % 60)
+        else -> text(R.string.common_dur_h_min, hours, minutes % 60)
     }
 }
 
 /** « 10 638 » : un nombre groupé par milliers. */
-fun formatCount(n: Long): String = String.format(Locale.ROOT, "%,d", n).replace(',', THIN_SPACE)
-
-/** « 10 638 titres » : le nombre groupé par milliers, puis le mot accordé. */
-fun plural(n: Long, one: String, many: String) = "${formatCount(n)} ${if (n > 1) many else one}"
+fun formatCount(n: Long): String = NumberFormat.getIntegerInstance(Locale.getDefault()).format(n)
 
 /** Un nombre à une décimale au plus : « 44,1 », « 48 ». */
 fun decimal(value: Double): String {
     val tenths = Math.round(value * 10)
-    return if (tenths % 10 == 0L) (tenths / 10).toString() else "${tenths / 10},${Math.abs(tenths % 10)}"
+    val separator = DecimalFormatSymbols.getInstance(Locale.getDefault()).decimalSeparator
+    return if (tenths % 10 == 0L) (tenths / 10).toString() else "${tenths / 10}$separator${Math.abs(tenths % 10)}"
 }
 
 /** Une fréquence d'échantillonnage en kHz : « 44,1 », « 96 » ; null si elle est inconnue. */
@@ -65,34 +66,37 @@ enum class SizeStyle {
 /** Une taille en octets, dans le style de ce qu'elle mesure (voir [SizeStyle]). */
 fun formatBytes(bytes: Long, style: SizeStyle = SizeStyle.File): String = when (style) {
     SizeStyle.File -> {
-        val units = listOf("o", "Ko", "Mo", "Go", "To")
+        val units = units()
         var v = bytes.toDouble()
         var i = 0
         while (v >= 1000 && i < units.lastIndex) { v /= 1000; i++ }
         if (v >= 100 || i == 0) "${v.toInt()} ${units[i]}" else "${oneDecimal(v)} ${units[i]}"
     }
-    SizeStyle.Megabytes -> "${oneDecimal(bytes / MIB)} Mo"
+    SizeStyle.Megabytes -> "${oneDecimal(bytes / MIB)} ${units()[2]}"
     SizeStyle.Cache -> when {
-        bytes >= GIB -> "${oneDecimal(bytes / GIB)} Go"
-        bytes >= MIB -> "${noDecimal(bytes / MIB)} Mo"
-        bytes > 0 -> "< 1 Mo"
-        else -> "Vide"
+        bytes >= GIB -> "${oneDecimal(bytes / GIB)} ${units()[3]}"
+        bytes >= MIB -> "${noDecimal(bytes / MIB)} ${units()[2]}"
+        bytes > 0 -> text(R.string.common_size_under_mb)
+        else -> text(R.string.common_size_empty)
     }
     SizeStyle.Library -> when {
-        bytes >= TIB -> "${oneDecimal(bytes / TIB)} To"
-        bytes >= GIB -> "${noDecimal(bytes / GIB)} Go"
-        else -> "${noDecimal(bytes / MIB)} Mo"
+        bytes >= TIB -> "${oneDecimal(bytes / TIB)} ${units()[4]}"
+        bytes >= GIB -> "${noDecimal(bytes / GIB)} ${units()[3]}"
+        else -> "${noDecimal(bytes / MIB)} ${units()[2]}"
     }
 }
+
+/** Les unités de taille de la langue : o, Ko, Mo… en français ; B, KB, MB… ailleurs. */
+private fun units(): List<String> = Texts.context.resources.getStringArray(R.array.common_size_units).toList()
 
 private const val MIB = 1024.0 * 1024
 private const val GIB = MIB * 1024
 private const val TIB = GIB * 1024
 
 /** Arrondi à une décimale, gardée même nulle : « 4,0 ». */
-private fun oneDecimal(v: Double) = "%.1f".format(Locale.FRANCE, v)
+private fun oneDecimal(v: Double) = "%.1f".format(Locale.getDefault(), v)
 
-private fun noDecimal(v: Double) = "%.0f".format(Locale.FRANCE, v)
+private fun noDecimal(v: Double) = "%.0f".format(Locale.getDefault(), v)
 
 /** Premier caractère visible d'un texte (emoji, lettre accentuée), jamais une moitié de paire UTF-16. */
 fun firstGrapheme(text: String?): String? {

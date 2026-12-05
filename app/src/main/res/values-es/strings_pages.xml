@@ -1,0 +1,107 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Textes des pages : accueil, bibliothèque, mix, recherche, détail, éléments communs -->
+<resources>
+
+    <!-- Pages de détail : album, playlist, titres aimés, genre, mix, artiste -->
+    <string name="detail_play">Reproducir</string>
+    <string name="detail_shuffle">Aleatorio</string>
+    <string name="detail_kind_album">Álbum</string>
+    <string name="detail_kind_ep">EP</string>
+    <string name="detail_kind_single">Sencillo</string>
+    <string name="detail_kind_compilation">Recopilatorio</string>
+    <string name="detail_kind_live">En directo</string>
+    <string name="detail_unknown_artist">Artista desconocido</string>
+    <string name="detail_smart_playlist">Playlist inteligente</string>
+    <string name="detail_playlist">Playlist</string>
+    <string name="detail_your_favorites">Tus favoritos</string>
+    <string name="detail_liked_title">Canciones favoritas</string>
+    <string name="detail_genre">Género</string>
+    <string name="detail_new_draw">Nueva selección</string>
+    <string name="detail_popular_tracks">Canciones populares</string>
+    <string name="detail_artist">Artista</string>
+    <string name="detail_albums">Álbumes</string>
+    <string name="detail_appears_on">Aparece en</string>
+    <string name="detail_similar_artists">Artistas similares</string>
+
+    <!-- Menu d'un titre (appui long) -->
+    <string name="detail_menu_play_now">Reproducir ahora</string>
+    <string name="detail_menu_play_next">Reproducir a continuación</string>
+    <string name="detail_menu_add_to_queue">Añadir a la cola</string>
+    <string name="detail_menu_like">Me gusta</string>
+    <string name="detail_menu_unlike">Ya no me gusta</string>
+    <string name="detail_menu_view_album">Ver álbum</string>
+    <string name="detail_menu_view_artist">Ver artista</string>
+    <string name="detail_toast_play_next">Sonará a continuación</string>
+    <string name="detail_toast_queued">Añadido a la cola</string>
+
+    <!-- Accueil -->
+    <string name="home_greeting_morning">Buenos días</string>
+    <string name="home_greeting_morning_named">Buenos días, %1$s</string>
+    <string name="home_greeting_afternoon">Buenas tardes</string>
+    <string name="home_greeting_afternoon_named">Buenas tardes, %1$s</string>
+    <string name="home_greeting_evening">Buenas noches</string>
+    <string name="home_greeting_evening_named">Buenas noches, %1$s</string>
+    <string name="home_track_unavailable">Esta canción ya no está disponible</string>
+    <string name="home_recently_played">Escuchados recientemente</string>
+    <string name="home_mixes_for_you">Mixes para ti</string>
+    <string name="home_recently_added">Añadidos recientemente</string>
+    <string name="home_your_playlists">Tus playlists</string>
+    <string name="home_explore_by_genre">Explorar por género</string>
+    <string name="home_random_mix">Mix al azar</string>
+    <string name="home_playing">Reproduciendo</string>
+    <string name="home_paused">En pausa</string>
+    <string name="home_resume_listening">Seguir escuchando</string>
+    <string name="home_player">Reproductor</string>
+    <string name="home_pause">Pausa</string>
+    <string name="home_play">Reproducir</string>
+    <string name="home_resume">Reanudar</string>
+    <string name="home_shuffle">Aleatorio</string>
+
+    <!-- Bibliothèque -->
+    <string name="library_title">Biblioteca</string>
+    <string name="library_tab_albums">Álbumes</string>
+    <string name="library_tab_artists">Artistas</string>
+    <string name="library_tab_playlists">Playlists</string>
+    <string name="library_tab_genres">Géneros</string>
+    <string name="library_sort_prefix">"Orden: "</string>
+    <string name="library_sort_title">Título</string>
+    <string name="library_sort_artist">Artista</string>
+    <string name="library_sort_year">Año</string>
+    <string name="library_sort_added">Añadidos recientemente</string>
+    <string name="library_empty_title">Nada por aquí</string>
+    <string name="library_empty_albums">Ningún álbum en esta biblioteca.</string>
+    <string name="library_empty_artists">Ningún artista en esta biblioteca.</string>
+    <string name="library_empty_genres">Ningún género en esta biblioteca.</string>
+
+    <!-- Carte de 112 dp de large, sur une ligne : formulation courte -->
+    <string name="library_liked_title">Favoritas</string>
+    <string name="library_your_favorites">Tus favoritos</string>
+
+    <!-- Onglet Mix -->
+    <string name="mixes_title">Mixes</string>
+    <string name="mixes_subtitle">Renovados cada día, a partir de tu biblioteca</string>
+    <string name="mixes_for_you">Para ti</string>
+    <string name="mixes_yours">Tus mixes</string>
+    <string name="mixes_by_genre">Por género</string>
+    <string name="mixes_by_decade">Por década</string>
+    <string name="mixes_yours_tag">TU MIX</string>
+    <plurals name="mixes_yours_subtitle"><item quantity="one">Elegido cada día entre %1$s canción</item><item quantity="other">Elegido cada día entre %1$s canciones</item><item quantity="many">Elegido cada día entre %1$s canciones</item></plurals>
+
+    <!-- Recherche -->
+    <string name="search_title">Buscar</string>
+    <string name="search_placeholder">Artista, álbum, canción…</string>
+    <string name="search_key_space">Espacio</string>
+    <string name="search_key_backspace">Borrar</string>
+    <string name="search_key_clear">Vaciar</string>
+    <string name="search_explore_by_genre">Explorar por género</string>
+    <string name="search_no_result">Sin resultados</string>
+    <string name="search_no_match">Nada coincide con «%1$s».</string>
+    <string name="search_artists">Artistas</string>
+    <string name="search_albums">Álbumes</string>
+    <string name="search_tracks">Canciones</string>
+
+    <!-- Éléments communs : erreur, réessayer, badge de qualité -->
+    <string name="kit_oops">Vaya</string>
+    <string name="kit_retry">Reintentar</string>
+    <string name="kit_lossless">Sin pérdida</string>
+</resources>

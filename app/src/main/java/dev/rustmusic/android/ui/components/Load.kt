@@ -22,12 +22,14 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.compose.viewModel
+import dev.rustmusic.android.R
 import dev.rustmusic.android.app
 import dev.rustmusic.android.data.Session
 import dev.rustmusic.android.data.readable
@@ -177,11 +179,11 @@ fun ErrorState(message: String, onRetry: () -> Unit, modifier: Modifier = Modifi
         modifier.fillMaxWidth().padding(horizontal = 32.dp, vertical = 72.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Text("Oups", style = MaterialTheme.typography.titleLarge)
+        Text(stringResource(R.string.kit_oops), style = MaterialTheme.typography.titleLarge)
         Spacer(Modifier.height(6.dp))
         Text(message, color = Rm.colors.secondary, textAlign = TextAlign.Center, style = MaterialTheme.typography.bodyMedium)
         Spacer(Modifier.height(16.dp))
-        dev.rustmusic.android.ui.tv.TvButton("Réessayer", onRetry, icon = Icons.Rounded.Refresh)
+        dev.rustmusic.android.ui.tv.TvButton(stringResource(R.string.kit_retry), onRetry, icon = Icons.Rounded.Refresh)
     }
 }
 

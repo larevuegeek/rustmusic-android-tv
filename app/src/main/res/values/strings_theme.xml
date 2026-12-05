@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Les couleurs d'accent (noms des réglages du serveur) -->
+<resources>
+    <string name="theme_accent_green">Vert</string>
+    <string name="theme_accent_teal">Sarcelle</string>
+    <string name="theme_accent_cyan">Cyan</string>
+    <string name="theme_accent_blue">Bleu</string>
+    <string name="theme_accent_indigo">Indigo</string>
+    <string name="theme_accent_purple">Violet</string>
+    <string name="theme_accent_pink">Rose</string>
+    <string name="theme_accent_red">Rouge</string>
+    <string name="theme_accent_orange">Orange</string>
+    <string name="theme_accent_amber">Ambre</string>
+</resources>

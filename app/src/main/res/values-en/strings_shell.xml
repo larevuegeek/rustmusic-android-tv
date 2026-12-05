@@ -1,0 +1,112 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Textes de la coquille : lecteur, veille, connexion, réglages, menu latéral -->
+<resources>
+    <!-- Lecteur -->
+    <string name="player_lyrics">Lyrics</string>
+    <string name="player_queue">Queue</string>
+    <string name="player_previous">Previous</string>
+    <string name="player_next">Next</string>
+    <string name="player_shuffle">Shuffle</string>
+    <string name="player_repeat">Repeat</string>
+    <string name="player_info">Info</string>
+    <string name="player_on_this_tv">Playing on this TV</string>
+    <string name="player_unknown_artist">Unknown artist</string>
+    <string name="player_up_next">UP NEXT</string>
+    <string name="player_pause">Pause</string>
+    <string name="player_play">Play</string>
+    <string name="player_lyrics_unavailable">Lyrics unavailable</string>
+    <string name="player_lyrics_no_response">The server isn\'t responding right now.</string>
+    <string name="player_no_lyrics">No lyrics</string>
+    <string name="player_no_lyrics_desc">This track has no lyrics on the server.</string>
+    <string name="player_queue_repeat_one">This track is on repeat</string>
+    <string name="player_queue_restarts">The queue starts over</string>
+    <string name="player_queue_nothing_after">Nothing after this track</string>
+    <string name="player_queue_up_next">%1$d up next</string>
+    <string name="player_queue_more_than">More than %1$d up next</string>
+    <string name="player_info_title">Track info</string>
+    <string name="player_info_label_title">Title</string>
+    <string name="player_info_label_artist">Artist</string>
+    <string name="player_info_label_album">Album</string>
+    <string name="player_info_label_year">Year</string>
+    <string name="player_info_label_genre">Genre</string>
+    <string name="player_info_label_format">Format</string>
+    <string name="player_info_label_resolution">Resolution</string>
+    <string name="player_info_label_bitrate">Bitrate</string>
+    <string name="player_info_label_size">Size</string>
+    <string name="player_info_label_plays">Plays</string>
+    <string name="player_info_resolution_value">%1$d-bit · %2$s</string>
+    <string name="player_close">Close</string>
+
+    <!-- Veille musicale -->
+    <string name="ambient_press_to_return">Press any button to go back</string>
+
+    <!-- Connexion de la TV -->
+    <string name="connect_eyebrow">Sign in</string>
+    <string name="connect_pair_title">Connect this TV</string>
+    <string name="connect_pair_text">In your server\'s web interface, open Devices and request a pairing code, then enter it here. Nothing else to type.</string>
+    <string name="connect_with_password">Sign in with a password</string>
+    <string name="connect_erase">Delete</string>
+    <string name="connect_connecting">Connecting…</string>
+    <string name="connect_connect">Connect</string>
+    <string name="connect_server_found">Server found on the network</string>
+    <string name="connect_searching_server">Looking for the server…</string>
+    <string name="connect_no_server">No server found</string>
+    <string name="connect_enter_address">Enter its address</string>
+    <string name="connect_change">Change</string>
+    <string name="connect_server_eyebrow">Server</string>
+    <string name="connect_server_title">Your RustMusic server</string>
+    <string name="connect_server_text">Servers on your network show up here. Otherwise, enter its address, for example 192.168.1.20:3000.</string>
+    <string name="connect_on_network">On your network</string>
+    <string name="connect_searching">Searching…</string>
+    <string name="connect_by_address">Or by its address</string>
+    <string name="connect_back">Back</string>
+    <string name="connect_continue">Continue</string>
+    <string name="connect_login_title">With your account</string>
+    <string name="connect_login_text">Username and password for %1$s. The pairing code is still the easiest with the remote.</string>
+    <string name="connect_login_text_default">Username and password for your server. The pairing code is still the easiest with the remote.</string>
+    <string name="connect_username">Username</string>
+    <string name="connect_username_hint">name or email</string>
+    <string name="connect_password">Password</string>
+    <string name="connect_sign_in">Sign in</string>
+    <string name="connect_verify_eyebrow">Verification</string>
+    <string name="connect_verify_title">Security code</string>
+    <string name="connect_verify_text">Enter the six-digit code from your authenticator app.</string>
+    <string name="connect_verifying">Verifying…</string>
+    <string name="connect_verify">Confirm</string>
+    <string name="connect_profiles_title">Who\'s listening?</string>
+    <string name="connect_profiles_text">Each profile has its own plays, favorites and mixes.</string>
+    <string name="connect_err_not_installed">This server isn\'t set up yet: finish the installation from its web interface.</string>
+    <string name="connect_err_choose_server">Choose a server first</string>
+    <string name="connect_err_no_session">The server didn\'t open a session for the app</string>
+    <string name="connect_err_no_profile">No listening profile on this account</string>
+
+    <!-- Réglages -->
+    <string name="settings_title">Settings</string>
+    <string name="settings_group_listening">Listening</string>
+    <string name="settings_profile">Profile</string>
+    <string name="settings_profile_dialog">Listening profile</string>
+    <string name="settings_library">Library</string>
+    <string name="settings_quality">Playback quality</string>
+    <string name="settings_normalization">Volume normalization</string>
+    <string name="settings_group_appearance">Appearance</string>
+    <string name="settings_group_server">Server</string>
+    <string name="settings_server_fallback">RustMusic server</string>
+    <string name="settings_account">Account: %1$s</string>
+    <string name="settings_logout">Disconnect this TV</string>
+    <string name="settings_version">RustMusic for Android TV %1$s</string>
+    <string name="settings_logout_confirm_title">Disconnect this TV?</string>
+    <string name="settings_logout_confirm_text">It will be removed from your account\'s connected devices. You\'ll need a new code to connect it again.</string>
+    <string name="settings_logout_confirm">Disconnect</string>
+    <string name="settings_cancel">Cancel</string>
+
+    <!-- Menu latéral -->
+    <string name="rail_listen">Listen</string>
+    <string name="rail_mixes">Mixes</string>
+    <string name="rail_library">Library</string>
+    <string name="rail_search">Search</string>
+    <string name="rail_settings">Settings</string>
+    <string name="rail_now_playing">PLAYING</string>
+
+    <!-- Navigation -->
+    <string name="nav_nothing_to_play">Nothing to play here</string>
+</resources>

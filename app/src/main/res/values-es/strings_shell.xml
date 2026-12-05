@@ -1,0 +1,112 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Textes de la coquille : lecteur, veille, connexion, réglages, menu latéral -->
+<resources>
+    <!-- Lecteur -->
+    <string name="player_lyrics">Letra</string>
+    <string name="player_queue">Cola</string>
+    <string name="player_previous">Anterior</string>
+    <string name="player_next">Siguiente</string>
+    <string name="player_shuffle">Aleatorio</string>
+    <string name="player_repeat">Repetir</string>
+    <string name="player_info">Info</string>
+    <string name="player_on_this_tv">Reproduciendo en este televisor</string>
+    <string name="player_unknown_artist">Artista desconocido</string>
+    <string name="player_up_next">A CONTINUACIÓN</string>
+    <string name="player_pause">Pausa</string>
+    <string name="player_play">Reproducir</string>
+    <string name="player_lyrics_unavailable">Letra no disponible</string>
+    <string name="player_lyrics_no_response">El servidor no responde por ahora.</string>
+    <string name="player_no_lyrics">Sin letra</string>
+    <string name="player_no_lyrics_desc">Esta pista no tiene letra en el servidor.</string>
+    <string name="player_queue_repeat_one">Esta pista se repite</string>
+    <string name="player_queue_restarts">La cola vuelve a empezar</string>
+    <string name="player_queue_nothing_after">Nada después de esta pista</string>
+    <string name="player_queue_up_next">%1$d a continuación</string>
+    <string name="player_queue_more_than">Más de %1$d a continuación</string>
+    <string name="player_info_title">Información de la pista</string>
+    <string name="player_info_label_title">Título</string>
+    <string name="player_info_label_artist">Artista</string>
+    <string name="player_info_label_album">Álbum</string>
+    <string name="player_info_label_year">Año</string>
+    <string name="player_info_label_genre">Género</string>
+    <string name="player_info_label_format">Formato</string>
+    <string name="player_info_label_resolution">Resolución</string>
+    <string name="player_info_label_bitrate">Tasa de bits</string>
+    <string name="player_info_label_size">Tamaño</string>
+    <string name="player_info_label_plays">Reproducciones</string>
+    <string name="player_info_resolution_value">%1$d bits · %2$s</string>
+    <string name="player_close">Cerrar</string>
+
+    <!-- Veille musicale -->
+    <string name="ambient_press_to_return">Pulsa un botón para volver</string>
+
+    <!-- Connexion de la TV -->
+    <string name="connect_eyebrow">Conexión</string>
+    <string name="connect_pair_title">Conecta esta TV</string>
+    <string name="connect_pair_text">En la interfaz web de tu servidor, abre Dispositivos y pide un código de emparejamiento; luego introdúcelo aquí. No hay nada más que escribir.</string>
+    <string name="connect_with_password">Iniciar sesión con contraseña</string>
+    <string name="connect_erase">Borrar</string>
+    <string name="connect_connecting">Conectando…</string>
+    <string name="connect_connect">Conectar</string>
+    <string name="connect_server_found">Servidor encontrado en la red</string>
+    <string name="connect_searching_server">Buscando el servidor…</string>
+    <string name="connect_no_server">Ningún servidor encontrado</string>
+    <string name="connect_enter_address">Introduce su dirección</string>
+    <string name="connect_change">Cambiar</string>
+    <string name="connect_server_eyebrow">Servidor</string>
+    <string name="connect_server_title">Tu servidor RustMusic</string>
+    <string name="connect_server_text">Los servidores de tu red aparecen aquí. Si no, introduce su dirección, por ejemplo 192.168.1.20:3000.</string>
+    <string name="connect_on_network">En tu red</string>
+    <string name="connect_searching">Buscando…</string>
+    <string name="connect_by_address">O por su dirección</string>
+    <string name="connect_back">Volver</string>
+    <string name="connect_continue">Continuar</string>
+    <string name="connect_login_title">Con tu cuenta</string>
+    <string name="connect_login_text">Usuario y contraseña de %1$s. Con el mando, el código de emparejamiento sigue siendo lo más sencillo.</string>
+    <string name="connect_login_text_default">Usuario y contraseña de tu servidor. Con el mando, el código de emparejamiento sigue siendo lo más sencillo.</string>
+    <string name="connect_username">Usuario</string>
+    <string name="connect_username_hint">nombre o correo</string>
+    <string name="connect_password">Contraseña</string>
+    <string name="connect_sign_in">Iniciar sesión</string>
+    <string name="connect_verify_eyebrow">Verificación</string>
+    <string name="connect_verify_title">Código de seguridad</string>
+    <string name="connect_verify_text">Introduce el código de seis dígitos de tu aplicación de autenticación.</string>
+    <string name="connect_verifying">Verificando…</string>
+    <string name="connect_verify">Aceptar</string>
+    <string name="connect_profiles_title">¿Quién escucha?</string>
+    <string name="connect_profiles_text">Cada perfil tiene sus escuchas, sus favoritos y sus mixes.</string>
+    <string name="connect_err_not_installed">Este servidor aún no está instalado: termina la instalación desde su interfaz web.</string>
+    <string name="connect_err_choose_server">Elige primero un servidor</string>
+    <string name="connect_err_no_session">El servidor no ha abierto una sesión para la aplicación</string>
+    <string name="connect_err_no_profile">No hay ningún perfil de escucha en esta cuenta</string>
+
+    <!-- Réglages -->
+    <string name="settings_title">Ajustes</string>
+    <string name="settings_group_listening">Escucha</string>
+    <string name="settings_profile">Perfil</string>
+    <string name="settings_profile_dialog">Perfil de escucha</string>
+    <string name="settings_library">Biblioteca</string>
+    <string name="settings_quality">Calidad de reproducción</string>
+    <string name="settings_normalization">Normalización del volumen</string>
+    <string name="settings_group_appearance">Apariencia</string>
+    <string name="settings_group_server">Servidor</string>
+    <string name="settings_server_fallback">Servidor RustMusic</string>
+    <string name="settings_account">Cuenta: %1$s</string>
+    <string name="settings_logout">Desconectar este televisor</string>
+    <string name="settings_version">RustMusic para Android TV %1$s</string>
+    <string name="settings_logout_confirm_title">¿Desconectar este televisor?</string>
+    <string name="settings_logout_confirm_text">Se quitará de los dispositivos conectados de tu cuenta. Necesitarás un código nuevo para volver a conectarlo.</string>
+    <string name="settings_logout_confirm">Desconectar</string>
+    <string name="settings_cancel">Cancelar</string>
+
+    <!-- Menu latéral -->
+    <string name="rail_listen">Escuchar</string>
+    <string name="rail_mixes">Mixes</string>
+    <string name="rail_library">Biblioteca</string>
+    <string name="rail_search">Buscar</string>
+    <string name="rail_settings">Ajustes</string>
+    <string name="rail_now_playing">REPRODUCIENDO</string>
+
+    <!-- Navigation -->
+    <string name="nav_nothing_to_play">Nada que reproducir aquí</string>
+</resources>

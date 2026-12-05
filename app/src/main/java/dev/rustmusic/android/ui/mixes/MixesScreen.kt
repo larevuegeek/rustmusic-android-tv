@@ -20,9 +20,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.annotation.StringRes
+import dev.rustmusic.android.R
 import dev.rustmusic.android.app
 import dev.rustmusic.android.data.Mix
 import dev.rustmusic.android.data.catching
@@ -30,10 +33,11 @@ import dev.rustmusic.android.data.dailyGenreMixes
 import dev.rustmusic.android.data.decadeMixes
 import dev.rustmusic.android.data.featuredMixes
 import dev.rustmusic.android.data.genreMixes
+import dev.rustmusic.android.quantity
+import dev.rustmusic.android.text
 import dev.rustmusic.android.ui.LocalNav
 import dev.rustmusic.android.ui.components.Load
 import dev.rustmusic.android.ui.components.hueOf
-import dev.rustmusic.android.ui.components.plural
 import dev.rustmusic.android.ui.components.rememberLoad
 import dev.rustmusic.android.ui.route
 import dev.rustmusic.android.ui.theme.NightInk
@@ -73,7 +77,7 @@ fun MixesScreen() {
             MixesPage(
                 forYou = featured.await() + dailyGenreMixes(byGenre),
                 yours = yours.await().map { p ->
-                    Mix("perso", p.name, "Tiré chaque jour parmi ${plural(p.trackCount, "titre", "titres")}", "VOTRE MIX", hue = hueOf(p.name), playlist = p.id)
+                    Mix("perso", p.name, quantity(R.plurals.mixes_yours_subtitle, p.trackCount), text(R.string.mixes_yours_tag), hue = hueOf(p.name), playlist = p.id)
                 },
                 genres = byGenre,
                 decades = decadeMixes(albums.await()),
@@ -92,13 +96,13 @@ fun MixesScreen() {
                 LazyColumn(Modifier.fillMaxSize()) {
                     item(key = "title") {
                         Column(Modifier.padding(start = ContentStart, top = ContentTop, bottom = 18.dp)) {
-                            Text("Mix", color = SoftWhite, style = titleStyle(30.sp))
-                            Text("Renouvelés chaque jour, à partir de votre bibliothèque", Modifier.padding(top = 4.dp), color = Dim, style = sora(13.sp))
+                            Text(stringResource(R.string.mixes_title), color = SoftWhite, style = titleStyle(30.sp))
+                            Text(stringResource(R.string.mixes_subtitle), Modifier.padding(top = 4.dp), color = Dim, style = sora(13.sp))
                         }
                     }
-                    fun row(key: String, title: String, mixes: List<Mix>) {
+                    fun row(key: String, @StringRes title: Int, mixes: List<Mix>) {
                         if (mixes.isEmpty()) return
-                        item(key = "$key-h") { SectionTitle(title, Modifier.padding(top = 6.dp)) }
+                        item(key = "$key-h") { SectionTitle(stringResource(title), Modifier.padding(top = 6.dp)) }
                         item(key = key) {
                             TvRow {
                                 items(mixes, key = { "${it.kind}:${it.genre}:${it.decade}:${it.playlist}" }) { m ->
@@ -111,10 +115,10 @@ fun MixesScreen() {
                             }
                         }
                     }
-                    row("for-you", "Pour vous", s.value.forYou)
-                    row("yours", "Vos mix", s.value.yours)
-                    row("genres", "Par genre", s.value.genres)
-                    row("decades", "Par décennie", s.value.decades)
+                    row("for-you", R.string.mixes_for_you, s.value.forYou)
+                    row("yours", R.string.mixes_yours, s.value.yours)
+                    row("genres", R.string.mixes_by_genre, s.value.genres)
+                    row("decades", R.string.mixes_by_decade, s.value.decades)
                     bottomSpace()
                 }
             }

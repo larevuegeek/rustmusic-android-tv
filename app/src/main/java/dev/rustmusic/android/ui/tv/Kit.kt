@@ -49,6 +49,7 @@ import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -57,6 +58,7 @@ import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
+import dev.rustmusic.android.R
 import dev.rustmusic.android.data.Mix
 import dev.rustmusic.android.ui.components.Artwork
 import dev.rustmusic.android.ui.components.Quality
@@ -346,7 +348,7 @@ fun StatusScreen(
     modifier: Modifier = Modifier,
     loading: Boolean = false,
     message: String? = null,
-    title: String = "Oups",
+    title: String = stringResource(R.string.kit_oops),
     onRetry: (() -> Unit)? = null,
 ) {
     Box(modifier.fillMaxSize().padding(start = ContentStart, end = ContentEnd), contentAlignment = Alignment.Center) {
@@ -368,7 +370,7 @@ fun StatusScreen(
             if (onRetry != null) {
                 val first = remember { FocusRequester() }
                 androidx.compose.runtime.LaunchedEffect(Unit) { withFrameNanos { }; runCatching { first.requestFocus() } }
-                TvButton("Réessayer", onRetry, Modifier.padding(top = 22.dp).focusRequester(first), androidx.compose.material.icons.Icons.Rounded.Refresh, ButtonKind.Accent)
+                TvButton(stringResource(R.string.kit_retry), onRetry, Modifier.padding(top = 22.dp).focusRequester(first), androidx.compose.material.icons.Icons.Rounded.Refresh, ButtonKind.Accent)
             }
         }
     }

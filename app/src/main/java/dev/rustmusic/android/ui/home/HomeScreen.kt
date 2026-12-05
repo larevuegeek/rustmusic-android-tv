@@ -39,11 +39,14 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import dev.rustmusic.android.R
 import dev.rustmusic.android.app
 import dev.rustmusic.android.data.Album
 import dev.rustmusic.android.data.GenreMix
@@ -58,6 +61,7 @@ import dev.rustmusic.android.data.featuredMixes
 import dev.rustmusic.android.data.genreCovers
 import dev.rustmusic.android.data.genreMixes
 import dev.rustmusic.android.data.readable
+import dev.rustmusic.android.text
 import dev.rustmusic.android.ui.AlbumRoute
 import dev.rustmusic.android.ui.GenreRoute
 import dev.rustmusic.android.ui.LocalNav
@@ -67,7 +71,7 @@ import dev.rustmusic.android.ui.PlaylistRoute
 import dev.rustmusic.android.ui.components.BlurredArtwork
 import dev.rustmusic.android.ui.components.Load
 import dev.rustmusic.android.ui.components.formatTime
-import dev.rustmusic.android.ui.components.plural
+import dev.rustmusic.android.ui.components.formatCount
 import dev.rustmusic.android.ui.components.quality
 import dev.rustmusic.android.ui.components.rememberLoad
 import dev.rustmusic.android.ui.route
@@ -158,10 +162,11 @@ private suspend fun loadHome(repo: Repository): HomeData = coroutineScope {
     }
 }
 
-private fun greeting(): String = when (Calendar.getInstance().get(Calendar.HOUR_OF_DAY)) {
-    in 5..11 -> "Bonjour"
-    in 12..17 -> "Bon après-midi"
-    else -> "Bonsoir"
+/** « Bonjour », ou « Bonjour, [name] » quand le profil a un nom. */
+private fun greeting(name: String?): String = when (Calendar.getInstance().get(Calendar.HOUR_OF_DAY)) {
+    in 5..11 -> if (name == null) text(R.string.home_greeting_morning) else text(R.string.home_greeting_morning_named, name)
+    in 12..17 -> if (name == null) text(R.string.home_greeting_afternoon) else text(R.string.home_greeting_afternoon_named, name)
+    else -> if (name == null) text(R.string.home_greeting_evening) else text(R.string.home_greeting_evening_named, name)
 }
 
 @Composable
@@ -182,7 +187,7 @@ fun HomeScreen() {
             .onSuccess { tracks ->
                 val found = tracks.indexOfFirst { it.path == data.recent[index].path }
                 // Le fichier a disparu (supprimé, renommé, hors ligne) : on le dit, plutôt que lire un autre titre
-                if (found < 0) { nav.toast("Ce morceau n'est plus disponible"); return@onSuccess }
+                if (found < 0) { nav.toast(text(R.string.home_track_unavailable)); return@onSuccess }
                 val position = if (resume) (data.recent[index].lastPosition * 1000).toLong() else 0L
                 nav.play(tracks, found, positionMs = position)
             }
@@ -207,7 +212,7 @@ fun HomeScreen() {
                         // Un morceau par album : six fois la même pochette ne dit rien
                         val recentRow = d.recent.drop(1).distinctBy { (it.album ?: it.path).lowercase() }
                         if (recentRow.isNotEmpty()) {
-                            item(key = "recent-h") { SectionTitle("Écoutés récemment") }
+                            item(key = "recent-h") { SectionTitle(stringResource(R.string.home_recently_played)) }
                             item(key = "recent") {
                                 TvRow {
                                     items(recentRow, key = { r -> r.path }) { r ->
@@ -221,7 +226,7 @@ fun HomeScreen() {
                             }
                         }
                         if (d.mixes.isNotEmpty()) {
-                            item(key = "mixes-h") { SectionTitle("Mix pour vous", Modifier.padding(top = 18.dp)) }
+                            item(key = "mixes-h") { SectionTitle(stringResource(R.string.home_mixes_for_you), Modifier.padding(top = 18.dp)) }
                             item(key = "mixes") {
                                 TvRow {
                                     items(d.mixes, key = { "${it.kind}:${it.genre}:${it.decade}" }) { m ->
@@ -235,7 +240,7 @@ fun HomeScreen() {
                             }
                         }
                         if (d.recentlyAdded.isNotEmpty()) {
-                            item(key = "added-h") { SectionTitle("Ajoutés récemment", Modifier.padding(top = 18.dp)) }
+                            item(key = "added-h") { SectionTitle(stringResource(R.string.home_recently_added), Modifier.padding(top = 18.dp)) }
                             item(key = "added") {
                                 TvRow {
                                     items(d.recentlyAdded, key = { it.id }) { a ->
@@ -251,12 +256,12 @@ fun HomeScreen() {
                             }
                         }
                         if (d.playlists.isNotEmpty()) {
-                            item(key = "pl-h") { SectionTitle("Vos playlists", Modifier.padding(top = 18.dp)) }
+                            item(key = "pl-h") { SectionTitle(stringResource(R.string.home_your_playlists), Modifier.padding(top = 18.dp)) }
                             item(key = "pl") {
                                 TvRow {
                                     items(d.playlists, key = { it.id }) { p ->
                                         CoverCard(
-                                            p.cover, p.name, p.name, plural(p.trackCount, "titre", "titres"),
+                                            p.cover, p.name, p.name, pluralStringResource(R.plurals.common_tracks, p.trackCount.toInt(), formatCount(p.trackCount)),
                                             onClick = { nav.open(PlaylistRoute(p.id)) },
                                             modifier = Modifier.remembered(memory, "playlist:${p.id}"),
                                             covers = d.covers["playlist:${p.id}"],
@@ -266,12 +271,12 @@ fun HomeScreen() {
                             }
                         }
                         if (d.genres.isNotEmpty()) {
-                            item(key = "genres-h") { SectionTitle("Explorer par genre", Modifier.padding(top = 18.dp)) }
+                            item(key = "genres-h") { SectionTitle(stringResource(R.string.home_explore_by_genre), Modifier.padding(top = 18.dp)) }
                             item(key = "genres") {
                                 TvRow {
                                     items(d.genres, key = { it.name }) { g ->
                                         CoverCard(
-                                            d.genreCovers[g.name]?.firstOrNull(), g.name, g.name, plural(g.tracks, "titre", "titres"),
+                                            d.genreCovers[g.name]?.firstOrNull(), g.name, g.name, pluralStringResource(R.plurals.common_tracks, g.tracks.toInt(), formatCount(g.tracks)),
                                             onClick = { nav.open(GenreRoute(g.name)) },
                                             modifier = Modifier.remembered(memory, "genre:${g.name}"),
                                             covers = d.genreCovers[g.name],
@@ -330,16 +335,19 @@ private fun Hero(d: HomeData, memory: dev.rustmusic.android.ui.tv.FocusMemory, o
                 // Rien écouté encore : un simple bonjour
                 Eyebrow("RustMusic")
                 Spacer(Modifier.height(10.dp))
-                Text("${greeting()}${profil?.name?.let { ", $it" } ?: ""}", color = SoftWhite, style = titleStyle(44.sp), maxLines = 2)
+                Text(greeting(profil?.name), color = SoftWhite, style = titleStyle(44.sp), maxLines = 2)
                 Spacer(Modifier.height(24.dp))
                 ButtonRow {
-                    TvButton("Mix au hasard", { nav.playMix(dev.rustmusic.android.data.FixedMixes.last()) }, Modifier.remembered(memory, "hero-main"), Icons.Rounded.Shuffle, ButtonKind.Accent, 46.dp)
+                    TvButton(stringResource(R.string.home_random_mix), { nav.playMix(dev.rustmusic.android.data.FixedMixes.last()) }, Modifier.remembered(memory, "hero-main"), Icons.Rounded.Shuffle, ButtonKind.Accent, 46.dp)
                 }
                 return@Column
             }
             Row(verticalAlignment = Alignment.CenterVertically) {
                 if (current != null && state.isPlaying) androidx.compose.material3.Icon(Icons.Rounded.GraphicEq, null, Modifier.size(14.dp).padding(end = 2.dp), tint = Rm.colors.accentText)
-                Eyebrow(if (current != null) (if (state.isPlaying) " En lecture" else "En pause") else "Reprendre l'écoute")
+                Eyebrow(
+                    if (current != null) (if (state.isPlaying) " " + stringResource(R.string.home_playing) else stringResource(R.string.home_paused))
+                    else stringResource(R.string.home_resume_listening),
+                )
             }
             Spacer(Modifier.height(10.dp))
             Text(title, color = SoftWhite, style = titleStyle(44.sp), maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -357,14 +365,14 @@ private fun Hero(d: HomeData, memory: dev.rustmusic.android.ui.tv.FocusMemory, o
             Spacer(Modifier.height(24.dp))
             ButtonRow {
                 if (current != null) {
-                    TvButton("Lecteur", { nav.open(PlayerRoute) }, Modifier.remembered(memory, "hero-main"), Icons.Rounded.Headphones, ButtonKind.Accent, 46.dp)
+                    TvButton(stringResource(R.string.home_player), { nav.open(PlayerRoute) }, Modifier.remembered(memory, "hero-main"), Icons.Rounded.Headphones, ButtonKind.Accent, 46.dp)
                     TvButton(
-                        if (state.isPlaying) "Pause" else "Lecture", { app.player.togglePlay() }, Modifier.remembered(memory, "hero-toggle"),
+                        stringResource(if (state.isPlaying) R.string.home_pause else R.string.home_play), { app.player.togglePlay() }, Modifier.remembered(memory, "hero-toggle"),
                         if (state.isPlaying) Icons.Rounded.Pause else Icons.Rounded.PlayArrow, ButtonKind.Glass, 46.dp,
                     )
                 } else {
-                    TvButton("Reprendre", onResume, Modifier.remembered(memory, "hero-main"), Icons.Rounded.PlayArrow, ButtonKind.Accent, 46.dp)
-                    TvButton("Aléatoire", { nav.playMix(dev.rustmusic.android.data.FixedMixes.last()) }, Modifier.remembered(memory, "hero-shuffle"), Icons.Rounded.Shuffle, ButtonKind.Glass, 46.dp)
+                    TvButton(stringResource(R.string.home_resume), onResume, Modifier.remembered(memory, "hero-main"), Icons.Rounded.PlayArrow, ButtonKind.Accent, 46.dp)
+                    TvButton(stringResource(R.string.home_shuffle), { nav.playMix(dev.rustmusic.android.data.FixedMixes.last()) }, Modifier.remembered(memory, "hero-shuffle"), Icons.Rounded.Shuffle, ButtonKind.Glass, 46.dp)
                 }
                 if (track != null) {
                     TvButton(

@@ -1,6 +1,7 @@
 package dev.rustmusic.android.data
 
 import android.content.Context
+import androidx.annotation.StringRes
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.intPreferencesKey
@@ -8,7 +9,9 @@ import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.core.stringSetPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
+import dev.rustmusic.android.R
 import dev.rustmusic.android.playback.Normalization
+import dev.rustmusic.android.text
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
@@ -24,10 +27,15 @@ import kotlinx.coroutines.sync.withLock
 private val Context.dataStore by preferencesDataStore(name = "rustmusic")
 
 /** Qualité d'écoute : l'original (bit-perfect quand le téléphone le lit) ou de l'AAC pour économiser les données. */
-enum class StreamQuality(val label: String, val detail: String, val bitrate: Int?) {
-    LOSSLESS("Sans perte", "Fichier d'origine, ou FLAC si le format n'est pas lu", null),
-    HIGH("Haute qualité", "AAC 320 kbit/s", 320),
-    EFFICIENT("Économie de données", "AAC 160 kbit/s", 160),
+enum class StreamQuality(@StringRes private val labelId: Int, val bitrate: Int?) {
+    LOSSLESS(R.string.data_quality_lossless, null),
+    HIGH(R.string.data_quality_high, 320),
+    EFFICIENT(R.string.data_quality_efficient, 160);
+
+    val label: String get() = text(labelId)
+
+    /** « AAC 320 kbit/s », ou ce que fait « Sans perte ». */
+    val detail: String get() = bitrate?.let { text(R.string.data_quality_aac, it) } ?: text(R.string.data_quality_lossless_detail)
 }
 
 data class Session(

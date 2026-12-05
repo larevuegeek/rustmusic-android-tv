@@ -39,11 +39,15 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.annotation.StringRes
+import dev.rustmusic.android.R
 import dev.rustmusic.android.app
 import dev.rustmusic.android.data.SearchResult
 import dev.rustmusic.android.data.Track
@@ -132,15 +136,16 @@ fun SearchScreen() {
         Row(Modifier.fillMaxSize().padding(start = ContentStart, top = ContentTop)) {
             // ─── Saisie ───
             Column(Modifier.width(KeyW * 6 + 30.dp)) {
-                Text("Rechercher", color = SoftWhite, style = titleStyle(30.sp))
+                Text(stringResource(R.string.search_title), color = SoftWhite, style = titleStyle(30.sp))
                 Spacer(Modifier.height(14.dp))
                 Row(
                     Modifier.fillMaxWidth().height(48.dp).background(Color.White.copy(alpha = 0.07f), RoundedCornerShape(14.dp)).padding(horizontal = 14.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Icon(Icons.Rounded.Search, null, Modifier.size(20.dp), tint = Dim)
+                    val placeholder = stringResource(R.string.search_placeholder)
                     Text(
-                        query.ifEmpty { "Artiste, album, titre…" }, Modifier.weight(1f).padding(start = 10.dp),
+                        query.ifEmpty { placeholder }, Modifier.weight(1f).padding(start = 10.dp),
                         color = if (query.isEmpty()) SoftWhite.copy(alpha = 0.4f) else SoftWhite,
                         style = sora(16.sp, FontWeight.SemiBold), maxLines = 1, overflow = TextOverflow.Ellipsis,
                     )
@@ -153,9 +158,9 @@ fun SearchScreen() {
                     }
                 }
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Key(null, Modifier.remembered(memory, "key:space"), width = KeyW * 2 + 6.dp, icon = Icons.Rounded.SpaceBar, label = "Espace") { type(" ") }
-                    Key(null, Modifier.remembered(memory, "key:back"), width = KeyW * 2 + 6.dp, icon = Icons.AutoMirrored.Rounded.Backspace, label = "Effacer") { query = query.dropLast(1) }
-                    Key("Vider", Modifier.remembered(memory, "key:clear"), width = KeyW * 2 + 6.dp) { query = "" }
+                    Key(null, Modifier.remembered(memory, "key:space"), width = KeyW * 2 + 6.dp, icon = Icons.Rounded.SpaceBar, label = stringResource(R.string.search_key_space)) { type(" ") }
+                    Key(null, Modifier.remembered(memory, "key:back"), width = KeyW * 2 + 6.dp, icon = Icons.AutoMirrored.Rounded.Backspace, label = stringResource(R.string.search_key_backspace)) { query = query.dropLast(1) }
+                    Key(stringResource(R.string.search_key_clear), Modifier.remembered(memory, "key:clear"), width = KeyW * 2 + 6.dp) { query = "" }
                 }
             }
 
@@ -165,30 +170,32 @@ fun SearchScreen() {
             val r = results
             Box(Modifier.weight(1f).fillMaxHeight()) {
                 when {
-                    error != null -> Hint("Oups", error!!)
+                    error != null -> Hint(stringResource(R.string.kit_oops), error!!)
                     r == null -> {
                         // Rien de tapé : quelques genres pour se laisser porter
                         Column {
-                            Text("Explorer par genre", Modifier.padding(start = 4.dp, bottom = 12.dp), color = SoftWhite, style = sora(17.sp, FontWeight.Bold))
+                            Text(stringResource(R.string.search_explore_by_genre), Modifier.padding(start = 4.dp, bottom = 12.dp), color = SoftWhite, style = sora(17.sp, FontWeight.Bold))
                             val g = (genres.state as? Load.Ok)?.value.orEmpty()
                             g.chunked(3).forEach { line ->
                                 Row(Modifier.padding(bottom = 10.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                                     line.forEach { genre ->
-                                        GenreChip(genre.name, "${formatCount(genre.tracks)} titres", Modifier.remembered(memory, "genre:${genre.name}")) { nav.open(GenreRoute(genre.name)) }
+                                        GenreChip(genre.name, pluralStringResource(R.plurals.common_tracks, genre.tracks.toInt(), formatCount(genre.tracks)), Modifier.remembered(memory, "genre:${genre.name}")) { nav.open(GenreRoute(genre.name)) }
                                     }
                                 }
                             }
                         }
                     }
-                    r.none { it.type != "track" || it.path in tracks } && !searching -> Hint("Aucun résultat", "Rien ne correspond à « ${query.trim()} ».")
+                    r.none { it.type != "track" || it.path in tracks } && !searching ->
+                        Hint(stringResource(R.string.search_no_result), stringResource(R.string.search_no_match, query.trim()))
                     else -> LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 48.dp)) {
                         val artists = r.filter { it.type == "artist" }
                         val albums = r.filter { it.type == "album" }
                         val found = r.filter { it.type == "track" }.mapNotNull { s -> s.path?.let { tracks[it] } }.distinctBy { it.path }
-                        fun covers(title: String, list: List<SearchResult>, round: Boolean) {
+                        // [key] : la clé des éléments de la liste (fixe) ; [title] : le titre affiché
+                        fun covers(key: String, @StringRes title: Int, list: List<SearchResult>, round: Boolean) {
                             if (list.isEmpty()) return
-                            item(key = "$title-h") { Text(title, Modifier.padding(start = 4.dp, bottom = 4.dp), color = SoftWhite, style = sora(17.sp, FontWeight.Bold)) }
-                            item(key = title) {
+                            item(key = "$key-h") { Text(stringResource(title), Modifier.padding(start = 4.dp, bottom = 4.dp), color = SoftWhite, style = sora(17.sp, FontWeight.Bold)) }
+                            item(key = key) {
                               // Comme les autres rangées : la carte choisie ne colle jamais au bord
                               val density = androidx.compose.ui.platform.LocalDensity.current
                               val spec = remember(density) { with(density) { EdgeSpec(16.dp.toPx(), 56.dp.toPx()) } }
@@ -212,10 +219,10 @@ fun SearchScreen() {
                               }
                             }
                         }
-                        covers("Artistes", artists.take(12), round = true)
-                        covers("Albums", albums.take(12), round = false)
+                        covers("Artistes", R.string.search_artists, artists.take(12), round = true)
+                        covers("Albums", R.string.search_albums, albums.take(12), round = false)
                         if (found.isNotEmpty()) {
-                            item(key = "tracks-h") { Text("Morceaux", Modifier.padding(start = 4.dp, bottom = 6.dp), color = SoftWhite, style = sora(17.sp, FontWeight.Bold)) }
+                            item(key = "tracks-h") { Text(stringResource(R.string.search_tracks), Modifier.padding(start = 4.dp, bottom = 6.dp), color = SoftWhite, style = sora(17.sp, FontWeight.Bold)) }
                             items(found.size, key = { "t:${found[it].path}" }) { i ->
                                 val t = found[i]
                                 TrackLine(

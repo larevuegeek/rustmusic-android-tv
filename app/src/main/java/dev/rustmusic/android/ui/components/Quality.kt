@@ -13,8 +13,10 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
+import dev.rustmusic.android.R
 import dev.rustmusic.android.data.Album
 import dev.rustmusic.android.data.Track
+import dev.rustmusic.android.text
 import dev.rustmusic.android.ui.theme.Gold
 import dev.rustmusic.android.ui.theme.MonoStyle
 import dev.rustmusic.android.ui.theme.Rm
@@ -38,7 +40,7 @@ fun quality(format: String?, bits: Number?, rate: Number?): Quality? {
     val k = formatKhz(r)
     return when {
         hiRes -> Quality("Hi-Res${if (b > 0 && k != null) " $b/$k" else ""}", true, true)
-        lossless -> Quality("Lossless", false, true)
+        lossless -> Quality(text(R.string.kit_lossless), false, true)
         f != null -> Quality(f.uppercase(), false, false)
         else -> null
     }

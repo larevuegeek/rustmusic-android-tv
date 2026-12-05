@@ -47,6 +47,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
@@ -57,6 +58,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import dev.rustmusic.android.R
 import dev.rustmusic.android.app
 import dev.rustmusic.android.data.DiscoveredServer
 import dev.rustmusic.android.data.Profil
@@ -157,8 +159,8 @@ private fun PairStep(step: Step.Pair, state: OnboardingState, vm: OnboardingView
 
     Row(Modifier.fillMaxSize()) {
         Intro(
-            "Connexion", "Connectez cette TV",
-            "Dans l'interface web de votre serveur, ouvrez Appareils et demandez un code d'appairage, puis saisissez-le ici. Rien d'autre à taper.",
+            stringResource(R.string.connect_eyebrow), stringResource(R.string.connect_pair_title),
+            stringResource(R.string.connect_pair_text),
         ) {
             ServerChip(server, searching = server == null && !waited) { vm.go(Step.Server) }
             TvFocusable(
@@ -166,7 +168,7 @@ private fun PairStep(step: Step.Pair, state: OnboardingState, vm: OnboardingView
                 Modifier.padding(top = 14.dp), RoundedCornerShape(16.dp), focusedScale = 1.04f,
             ) { focused ->
                 Text(
-                    "Se connecter avec un mot de passe", Modifier.background(if (focused) FocusFill else Color.Transparent).padding(horizontal = 12.dp, vertical = 7.dp),
+                    stringResource(R.string.connect_with_password), Modifier.background(if (focused) FocusFill else Color.Transparent).padding(horizontal = 12.dp, vertical = 7.dp),
                     color = if (focused) OnFocus else Dim, style = sora(13.sp, FontWeight.SemiBold),
                 )
             }
@@ -206,10 +208,10 @@ private fun PairStep(step: Step.Pair, state: OnboardingState, vm: OnboardingView
                 }
             }
             Row(Modifier.padding(top = 6.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                TvButton("Effacer", { code = code.dropLast(1) }, Modifier.weight(1f), Icons.AutoMirrored.Rounded.Backspace, height = 40.dp)
+                TvButton(stringResource(R.string.connect_erase), { code = code.dropLast(1) }, Modifier.weight(1f), Icons.AutoMirrored.Rounded.Backspace, height = 40.dp)
                 // Le bouton reste là pendant la connexion : le focus ne se perd pas, et revient après une erreur
                 TvButton(
-                    if (state.busy) "Connexion…" else "Connecter", ::submit, Modifier.weight(1f), kind = if (code.length == CodeLength) ButtonKind.Accent else ButtonKind.Glass,
+                    stringResource(if (state.busy) R.string.connect_connecting else R.string.connect_connect), ::submit, Modifier.weight(1f), kind = if (code.length == CodeLength) ButtonKind.Accent else ButtonKind.Glass,
                     height = 40.dp, enabled = code.length == CodeLength,
                 )
             }
@@ -228,15 +230,15 @@ private fun ServerChip(server: DiscoveredServer?, searching: Boolean, onChange: 
             Box(Modifier.size(8.dp).background(if (server != null) Rm.colors.accent else Color(0xFFF59E0B), CircleShape))
             Column(Modifier.weight(1f).padding(start = 12.dp)) {
                 Text(
-                    when { server != null -> server.name.takeIf { it != server.url } ?: "Serveur trouvé sur le réseau"; searching -> "Recherche du serveur…"; else -> "Aucun serveur trouvé" },
+                    when { server != null -> server.name.takeIf { it != server.url } ?: stringResource(R.string.connect_server_found); searching -> stringResource(R.string.connect_searching_server); else -> stringResource(R.string.connect_no_server) },
                     color = if (focused) OnFocus else SoftWhite, style = sora(12.5.sp, FontWeight.SemiBold), maxLines = 1, overflow = TextOverflow.Ellipsis,
                 )
                 Text(
-                    server?.url?.removePrefix("http://")?.removePrefix("https://") ?: "Saisissez son adresse",
+                    server?.url?.removePrefix("http://")?.removePrefix("https://") ?: stringResource(R.string.connect_enter_address),
                     color = if (focused) OnFocus.copy(alpha = 0.6f) else Dim, style = mono(11.sp), maxLines = 1,
                 )
             }
-            Text("Changer", color = if (focused) OnFocus else Rm.colors.accentText, style = sora(12.sp, FontWeight.SemiBold))
+            Text(stringResource(R.string.connect_change), color = if (focused) OnFocus else Rm.colors.accentText, style = sora(12.sp, FontWeight.SemiBold))
         }
     }
 }
@@ -260,20 +262,20 @@ private fun ServerStep(state: OnboardingState, vm: OnboardingViewModel) {
     val first = remember { FocusRequester() }
     LaunchedEffect(Unit) { androidx.compose.runtime.withFrameNanos { }; runCatching { first.requestFocus() } }
     Row(Modifier.fillMaxSize()) {
-        Intro("Serveur", "Votre serveur RustMusic", "Les serveurs de votre réseau apparaissent ici. Sinon, saisissez son adresse, par exemple 192.168.1.20:3000.")
+        Intro(stringResource(R.string.connect_server_eyebrow), stringResource(R.string.connect_server_title), stringResource(R.string.connect_server_text))
         Column(Modifier.padding(start = 46.dp, top = 70.dp).width(410.dp)) {
-            Text("Sur votre réseau", Modifier.padding(bottom = 10.dp), color = SoftWhite, style = sora(15.sp, FontWeight.Bold))
-            if (found.isEmpty()) Text("Recherche en cours…", Modifier.padding(bottom = 14.dp), color = Dim, style = sora(13.sp))
+            Text(stringResource(R.string.connect_on_network), Modifier.padding(bottom = 10.dp), color = SoftWhite, style = sora(15.sp, FontWeight.Bold))
+            if (found.isEmpty()) Text(stringResource(R.string.connect_searching), Modifier.padding(bottom = 14.dp), color = Dim, style = sora(13.sp))
             found.forEachIndexed { i, s ->
                 ChoiceRow(s.name, s.url, Icons.Rounded.Dns, if (i == 0) Modifier.focusRequester(first) else Modifier) { vm.connect(s.url) }
             }
-            Text("Ou par son adresse", Modifier.padding(top = 18.dp, bottom = 10.dp), color = SoftWhite, style = sora(15.sp, FontWeight.Bold))
+            Text(stringResource(R.string.connect_by_address), Modifier.padding(top = 18.dp, bottom = 10.dp), color = SoftWhite, style = sora(15.sp, FontWeight.Bold))
             TvField(address, { address = it }, "http://192.168.1.20:3000", if (found.isEmpty()) Modifier.focusRequester(first) else Modifier, KeyboardType.Uri) {
                 if (address.isNotBlank()) vm.connect(address)
             }
             Row(Modifier.padding(top = 14.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                TvButton("Retour", { vm.back() })
-                TvButton(if (state.busy) "Connexion…" else "Continuer", { if (address.isNotBlank()) vm.connect(address) }, kind = ButtonKind.Accent, enabled = address.isNotBlank())
+                TvButton(stringResource(R.string.connect_back), { vm.back() })
+                TvButton(stringResource(if (state.busy) R.string.connect_connecting else R.string.connect_continue), { if (address.isNotBlank()) vm.connect(address) }, kind = ButtonKind.Accent, enabled = address.isNotBlank())
             }
             ErrorLine(state.error)
         }
@@ -337,15 +339,18 @@ private fun LoginStep(step: Step.Login, state: OnboardingState, vm: OnboardingVi
     val first = remember { FocusRequester() }
     LaunchedEffect(Unit) { androidx.compose.runtime.withFrameNanos { }; runCatching { first.requestFocus() } }
     Row(Modifier.fillMaxSize()) {
-        Intro("Connexion", "Avec votre compte", "Identifiant et mot de passe de ${step.name ?: "votre serveur"}. Le code d'appairage reste le plus simple à la télécommande.")
+        Intro(
+            stringResource(R.string.connect_eyebrow), stringResource(R.string.connect_login_title),
+            step.name?.let { stringResource(R.string.connect_login_text, it) } ?: stringResource(R.string.connect_login_text_default),
+        )
         Column(Modifier.padding(start = 46.dp, top = 70.dp).width(410.dp)) {
-            Text("Identifiant", Modifier.padding(bottom = 8.dp), color = Dim, style = sora(13.sp, FontWeight.SemiBold))
-            TvField(login, { login = it }, "nom ou e-mail", Modifier.focusRequester(first)) { focus.moveFocus(androidx.compose.ui.focus.FocusDirection.Down) }
-            Text("Mot de passe", Modifier.padding(top = 16.dp, bottom = 8.dp), color = Dim, style = sora(13.sp, FontWeight.SemiBold))
+            Text(stringResource(R.string.connect_username), Modifier.padding(bottom = 8.dp), color = Dim, style = sora(13.sp, FontWeight.SemiBold))
+            TvField(login, { login = it }, stringResource(R.string.connect_username_hint), Modifier.focusRequester(first)) { focus.moveFocus(androidx.compose.ui.focus.FocusDirection.Down) }
+            Text(stringResource(R.string.connect_password), Modifier.padding(top = 16.dp, bottom = 8.dp), color = Dim, style = sora(13.sp, FontWeight.SemiBold))
             TvField(password, { password = it }, "••••••••", password = true) { if (login.isNotBlank() && password.isNotEmpty()) vm.login(step.url, login, password) }
             Row(Modifier.padding(top = 18.dp), horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
-                TvButton("Retour", { vm.back() })
-                TvButton(if (state.busy) "Connexion…" else "Se connecter", { vm.login(step.url, login, password) }, kind = ButtonKind.Accent, enabled = login.isNotBlank() && password.isNotEmpty())
+                TvButton(stringResource(R.string.connect_back), { vm.back() })
+                TvButton(stringResource(if (state.busy) R.string.connect_connecting else R.string.connect_sign_in), { vm.login(step.url, login, password) }, kind = ButtonKind.Accent, enabled = login.isNotBlank() && password.isNotEmpty())
             }
             ErrorLine(state.error)
         }
@@ -358,12 +363,12 @@ private fun TwoFactorStep(step: Step.TwoFactor, state: OnboardingState, vm: Onbo
     val first = remember { FocusRequester() }
     LaunchedEffect(Unit) { androidx.compose.runtime.withFrameNanos { }; runCatching { first.requestFocus() } }
     Row(Modifier.fillMaxSize()) {
-        Intro("Vérification", "Code de sécurité", "Saisissez le code à six chiffres de votre application d'authentification.")
+        Intro(stringResource(R.string.connect_verify_eyebrow), stringResource(R.string.connect_verify_title), stringResource(R.string.connect_verify_text))
         Column(Modifier.padding(start = 46.dp, top = 70.dp).width(410.dp)) {
             TvField(code, { code = it.filter(Char::isDigit).take(8) }, "123 456", Modifier.focusRequester(first), KeyboardType.NumberPassword) { if (code.length >= 6) vm.verify(step.challenge, code) }
             Row(Modifier.padding(top = 18.dp), horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
-                TvButton("Retour", { vm.back() })
-                TvButton(if (state.busy) "Vérification…" else "Valider", { vm.verify(step.challenge, code) }, kind = ButtonKind.Accent, enabled = code.length >= 6)
+                TvButton(stringResource(R.string.connect_back), { vm.back() })
+                TvButton(stringResource(if (state.busy) R.string.connect_verifying else R.string.connect_verify), { vm.verify(step.challenge, code) }, kind = ButtonKind.Accent, enabled = code.length >= 6)
             }
             ErrorLine(state.error)
         }
@@ -378,8 +383,8 @@ private fun ProfilesStep(profils: List<Profil>, vm: OnboardingViewModel) {
     LaunchedEffect(Unit) { androidx.compose.runtime.withFrameNanos { }; runCatching { first.requestFocus() } }
     Column(Modifier.fillMaxSize().padding(top = 90.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         RustMusicIcon(48.dp, rim = false)
-        Text("Qui écoute ?", Modifier.padding(top = 20.dp), color = SoftWhite, style = titleStyle(38.sp))
-        Text("Chaque profil a ses écoutes, ses favoris et ses mix.", Modifier.padding(top = 8.dp), color = Dim, style = sora(14.sp))
+        Text(stringResource(R.string.connect_profiles_title), Modifier.padding(top = 20.dp), color = SoftWhite, style = titleStyle(38.sp))
+        Text(stringResource(R.string.connect_profiles_text), Modifier.padding(top = 8.dp), color = Dim, style = sora(14.sp))
         Row(Modifier.padding(top = 40.dp), horizontalArrangement = Arrangement.spacedBy(28.dp)) {
             profils.forEachIndexed { i, p ->
                 val color = parseColor(p.color) ?: Rm.colors.accent

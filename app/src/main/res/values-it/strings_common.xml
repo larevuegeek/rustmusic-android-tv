@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Textes communs : erreurs, durées, tailles, pluriels de base -->
+<resources>
+    <string name="common_err_server">Errore del server</string>
+    <string name="common_err_session">Sessione scaduta, accedi di nuovo</string>
+    <string name="common_err_denied">Accesso negato</string>
+    <string name="common_err_not_found">Non trovato</string>
+    <string name="common_err_busy">Server occupato, riprova tra un attimo</string>
+    <string name="common_err_server_code">Errore del server (%1$d)</string>
+    <string name="common_err_unreachable">Server non raggiungibile. Controlla la connessione.</string>
+    <string name="common_err_unexpected">Errore imprevisto</string>
+    <string name="common_err_refused">Richiesta rifiutata</string>
+    <string name="common_err_empty">Risposta vuota</string>
+    <string name="common_dur_min">%1$d min</string>
+    <string name="common_dur_h_min">%1$d h %2$d min</string>
+    <string name="common_dur_h_compact">%1$d h %2$02d</string>
+    <string name="common_dur_d_h">%1$d g %2$d h</string>
+    <string name="common_size_empty">Vuoto</string>
+    <string name="common_size_under_mb">&lt; 1 MB</string>
+    <string-array name="common_size_units"><item>B</item><item>KB</item><item>MB</item><item>GB</item><item>TB</item></string-array>
+    <plurals name="common_tracks"><item quantity="one">%1$s brano</item><item quantity="other">%1$s brani</item><item quantity="many">%1$s brani</item></plurals>
+    <plurals name="common_albums"><item quantity="one">%1$s album</item><item quantity="other">%1$s album</item><item quantity="many">%1$s album</item></plurals>
+    <plurals name="common_artists"><item quantity="one">%1$s artista</item><item quantity="other">%1$s artisti</item><item quantity="many">%1$s artisti</item></plurals>
+    <plurals name="common_playlists"><item quantity="one">%1$s playlist</item><item quantity="other">%1$s playlist</item><item quantity="many">%1$s playlist</item></plurals>
+</resources>

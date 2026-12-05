@@ -6,6 +6,7 @@ import androidx.media3.common.MediaItem
 import androidx.media3.common.MediaMetadata
 import androidx.media3.session.MediaConstants
 import dev.rustmusic.android.AppContainer
+import dev.rustmusic.android.R
 import dev.rustmusic.android.data.Mix
 import dev.rustmusic.android.data.Track
 import dev.rustmusic.android.data.catching
@@ -13,6 +14,8 @@ import dev.rustmusic.android.data.dailyGenreMixes
 import dev.rustmusic.android.data.decadeMixes
 import dev.rustmusic.android.data.featuredMixes
 import dev.rustmusic.android.data.genreMixes
+import dev.rustmusic.android.quantity
+import dev.rustmusic.android.text
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
 import java.util.concurrent.ConcurrentHashMap
@@ -38,28 +41,28 @@ class AutoLibrary(private val app: AppContainer) {
 
     suspend fun children(parentId: String): List<MediaItem> = when {
         parentId == ROOT -> listOf(
-            folder(HOME, "Écouter"),
-            folder(MIXES, "Mix", childStyle = GRID),
-            folder(PLAYLISTS, "Playlists", childStyle = GRID),
-            folder(LIBRARY, "Bibliothèque"),
+            folder(HOME, text(R.string.auto_tab_listen)),
+            folder(MIXES, text(R.string.auto_tab_mixes), childStyle = GRID),
+            folder(PLAYLISTS, text(R.string.auto_tab_playlists), childStyle = GRID),
+            folder(LIBRARY, text(R.string.auto_tab_library)),
         )
         parentId == HOME -> home()
         parentId == MIXES -> mixes()
         parentId == PLAYLISTS -> playlists()
         parentId == LIBRARY -> listOf(
-            folder(ALBUMS, "Ajoutés récemment", childStyle = GRID),
-            folder(ARTISTS, "Artistes"),
-            folder(GENRES, "Genres"),
+            folder(ALBUMS, text(R.string.auto_recently_added), childStyle = GRID),
+            folder(ARTISTS, text(R.string.auto_artists)),
+            folder(GENRES, text(R.string.auto_genres)),
         )
         parentId == ALBUMS -> repo.recentlyAdded(60).map { a ->
             folder("album|${a.libraryId}|${a.id}", a.title, listOfNotNull(a.artist.ifBlank { null }, a.year?.toString()).joinToString(" · "), a.cover, playable = true, type = MediaMetadata.MEDIA_TYPE_ALBUM)
         }
         parentId == ARTISTS -> repo.artists().filter { it.totalTracks > 0 }.sortedBy { it.name.lowercase() }.let { list ->
             val lib = repo.libraryId()
-            list.map { a -> folder("artist|$lib|${a.id}", a.name, plural(a.totalAlbums, "album", "albums"), a.thumbnailPath, playable = true, childStyle = GRID, type = MediaMetadata.MEDIA_TYPE_ARTIST) }
+            list.map { a -> folder("artist|$lib|${a.id}", a.name, quantity(R.plurals.common_albums, a.totalAlbums), a.thumbnailPath, playable = true, childStyle = GRID, type = MediaMetadata.MEDIA_TYPE_ARTIST) }
         }
         parentId == GENRES -> repo.genres().sortedByDescending { it.totalTracks }.map { g ->
-            folder("genre|${g.name}", g.name, plural(g.totalAlbums, "album", "albums"), g.covers.firstOrNull(), playable = true, childStyle = GRID, type = MediaMetadata.MEDIA_TYPE_GENRE)
+            folder("genre|${g.name}", g.name, quantity(R.plurals.common_albums, g.totalAlbums), g.covers.firstOrNull(), playable = true, childStyle = GRID, type = MediaMetadata.MEDIA_TYPE_GENRE)
         }
         else -> container(parentId)
     }.onEach { known[it.mediaId] = it }
@@ -84,7 +87,7 @@ class AutoLibrary(private val app: AppContainer) {
     private suspend fun home(): List<MediaItem> {
         val recent = tracks(RECENT)
         return recent.mapIndexed { i, t ->
-            trackItem(trackId(i, t, RECENT), t, group = if (i == 0) "Reprendre l'écoute" else "Écoutés récemment")
+            trackItem(trackId(i, t, RECENT), t, group = text(if (i == 0) R.string.auto_group_resume else R.string.auto_group_recent))
         }
     }
 
@@ -97,21 +100,24 @@ class AutoLibrary(private val app: AppContainer) {
         val byGenre = genreMixes(genres.await(), albums.await())
         val daily = dailyGenreMixes(byGenre)
         fun Mix.item(group: String) = playable(
-            "mix|$kind|${genre.orEmpty()}|${decade ?: ""}", title, subtitle.substringAfter(" · "), covers.firstOrNull(), group,
+            "mix|$kind|${genre.orEmpty()}|${decade ?: ""}", title, detail ?: subtitle, covers.firstOrNull(), group,
         )
-        daily.map { it.item("Pour vous") } +
-            featured.await().map { it.item("Pour vous") } +
-            customs.await().map { p -> playable("perso|${p.id}", p.name, "Votre mix", p.cover, "Vos mix") } +
-            byGenre.filter { g -> daily.none { it.genre == g.genre } }.map { it.item("Par genre") } +
-            decadeMixes(albums.await()).map { it.item("Au fil des décennies") }
+        val forYou = text(R.string.auto_group_for_you)
+        val yourMix = text(R.string.auto_your_mix)
+        val yourMixes = text(R.string.auto_group_your_mixes)
+        daily.map { it.item(forYou) } +
+            featured.await().map { it.item(forYou) } +
+            customs.await().map { p -> playable("perso|${p.id}", p.name, yourMix, p.cover, yourMixes) } +
+            byGenre.filter { g -> daily.none { it.genre == g.genre } }.map { it.item(text(R.string.auto_group_by_genre)) } +
+            decadeMixes(albums.await()).map { it.item(text(R.string.auto_group_decades)) }
     }
 
     private suspend fun playlists(): List<MediaItem> {
-        val liked = folder(LIKED, "Titres aimés", "Vos favoris", null, playable = true, type = MediaMetadata.MEDIA_TYPE_PLAYLIST)
+        val liked = folder(LIKED, text(R.string.auto_liked), text(R.string.auto_liked_subtitle), null, playable = true, type = MediaMetadata.MEDIA_TYPE_PLAYLIST)
         val covers = catching { repo.collectionCovers() }.getOrDefault(emptyMap())
         return listOf(liked) + repo.playlists().map { p ->
             folder(
-                "playlist|${p.id}", p.name, plural(p.trackCount, "titre", "titres"),
+                "playlist|${p.id}", p.name, quantity(R.plurals.common_tracks, p.trackCount),
                 p.cover ?: covers["playlist:${p.id}"]?.firstOrNull(), playable = true, type = MediaMetadata.MEDIA_TYPE_PLAYLIST,
             )
         }
@@ -225,8 +231,6 @@ class AutoLibrary(private val app: AppContainer) {
             .apply { if (group != null) setExtras(Bundle().apply { putString(MediaConstants.EXTRAS_KEY_CONTENT_STYLE_GROUP_TITLE, group) }) }
             .build(),
     ).build()
-
-    private fun plural(n: Long, one: String, many: String) = "$n ${if (n > 1) many else one}"
 
     companion object {
         const val ROOT = "root"

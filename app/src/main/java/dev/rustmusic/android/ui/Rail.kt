@@ -42,11 +42,14 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.lerp
 import androidx.compose.ui.unit.sp
+import androidx.annotation.StringRes
+import dev.rustmusic.android.R
 import dev.rustmusic.android.data.Track
 import dev.rustmusic.android.ui.components.Artwork
 import dev.rustmusic.android.ui.components.RustMusicIcon
@@ -61,13 +64,13 @@ import dev.rustmusic.android.ui.tv.OnFocus
 import dev.rustmusic.android.ui.tv.TvFocusable
 import dev.rustmusic.android.ui.tv.sora
 
-private data class RailEntry(val section: Section, val label: String, val icon: ImageVector)
+private data class RailEntry(val section: Section, @StringRes val label: Int, val icon: ImageVector)
 
 private val Entries = listOf(
-    RailEntry(Section.Home, "Écouter", Icons.Rounded.Headphones),
-    RailEntry(Section.Mixes, "Mix", Icons.Rounded.Album),
-    RailEntry(Section.Library, "Bibliothèque", Icons.Rounded.LibraryMusic),
-    RailEntry(Section.Search, "Rechercher", Icons.Rounded.Search),
+    RailEntry(Section.Home, R.string.rail_listen, Icons.Rounded.Headphones),
+    RailEntry(Section.Mixes, R.string.rail_mixes, Icons.Rounded.Album),
+    RailEntry(Section.Library, R.string.rail_library, Icons.Rounded.LibraryMusic),
+    RailEntry(Section.Search, R.string.rail_search, Icons.Rounded.Search),
 )
 
 /**
@@ -122,7 +125,7 @@ fun Rail(
         }
         Spacer(Modifier.weight(1f))
         Entries.forEach { e ->
-            RailItem(e.label, e.icon, e.section == active, t, Modifier.focusRequester(requesters.getValue(e.section))) { onOpen(e.section) }
+            RailItem(stringResource(e.label), e.icon, e.section == active, t, Modifier.focusRequester(requesters.getValue(e.section))) { onOpen(e.section) }
             Spacer(Modifier.height(10.dp))
         }
         // Le morceau en cours, pour rouvrir le lecteur depuis n'importe quelle page
@@ -131,7 +134,7 @@ fun Rail(
             NowPlayingItem(nowPlaying, t, onNowPlaying)
         }
         Spacer(Modifier.weight(1.4f))
-        RailItem("Réglages", Icons.Rounded.Settings, active == Section.Settings, t, Modifier.focusRequester(requesters.getValue(Section.Settings))) { onOpen(Section.Settings) }
+        RailItem(stringResource(R.string.rail_settings), Icons.Rounded.Settings, active == Section.Settings, t, Modifier.focusRequester(requesters.getValue(Section.Settings))) { onOpen(Section.Settings) }
         Spacer(Modifier.height(12.dp))
         // Le profil d'écoute, en pastille
         Row(Modifier.height(44.dp).padding(start = 4.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -192,7 +195,7 @@ private fun NowPlayingItem(track: Track, t: Float, onClick: () -> Unit) {
         ) {
             Artwork(track.thumbnailPath, track.album ?: track.title, Modifier.size(36.dp), RoundedCornerShape(8.dp))
             if (t > 0.01f) Column(Modifier.padding(start = 12.dp, end = 8.dp).graphicsLayer { alpha = t }) {
-                Text("EN LECTURE", color = if (focused) OnFocus.copy(alpha = 0.6f) else Rm.colors.accentText, style = sora(9.sp, FontWeight.Bold), maxLines = 1)
+                Text(stringResource(R.string.rail_now_playing), color = if (focused) OnFocus.copy(alpha = 0.6f) else Rm.colors.accentText, style = sora(9.sp, FontWeight.Bold), maxLines = 1)
                 Text(track.title, color = if (focused) OnFocus else SoftWhite, style = sora(13.sp, FontWeight.SemiBold), maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
         }

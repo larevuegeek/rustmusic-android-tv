@@ -54,6 +54,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -61,10 +62,12 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import dev.rustmusic.android.R
 import dev.rustmusic.android.app
 import dev.rustmusic.android.data.Track
 import dev.rustmusic.android.data.catching
 import dev.rustmusic.android.data.readable
+import dev.rustmusic.android.text
 import dev.rustmusic.android.ui.AlbumRoute
 import dev.rustmusic.android.ui.ArtistRoute
 import dev.rustmusic.android.ui.LocalNav
@@ -279,16 +282,22 @@ fun TrackMenu(track: Track, onDismiss: () -> Unit) {
                     }
                 }
                 Spacer(Modifier.height(18.dp))
+                val playNow = stringResource(R.string.detail_menu_play_now)
+                val playNext = stringResource(R.string.detail_menu_play_next)
+                val addToQueue = stringResource(R.string.detail_menu_add_to_queue)
+                val like = stringResource(if (isLiked) R.string.detail_menu_unlike else R.string.detail_menu_like)
+                val viewAlbum = stringResource(R.string.detail_menu_view_album)
+                val viewArtist = stringResource(R.string.detail_menu_view_artist)
                 val actions = buildList<Triple<String, androidx.compose.ui.graphics.vector.ImageVector, () -> Unit>> {
-                    add(Triple("Lire maintenant", Icons.Rounded.PlayArrow) { app.player.playNow(track) })
-                    add(Triple("Lire ensuite", Icons.Rounded.QueueMusic) { app.player.playNext(track); nav.toast("Lu juste après") })
-                    add(Triple("Ajouter à la file", Icons.Rounded.PlaylistAdd) { app.player.addToQueue(listOf(track)); nav.toast("Ajouté à la file d'attente") })
-                    add(Triple(if (isLiked) "Je n'aime plus" else "J'aime", if (isLiked) Icons.Rounded.Favorite else Icons.Rounded.FavoriteBorder) {
+                    add(Triple(playNow, Icons.Rounded.PlayArrow) { app.player.playNow(track) })
+                    add(Triple(playNext, Icons.Rounded.QueueMusic) { app.player.playNext(track); nav.toast(text(R.string.detail_toast_play_next)) })
+                    add(Triple(addToQueue, Icons.Rounded.PlaylistAdd) { app.player.addToQueue(listOf(track)); nav.toast(text(R.string.detail_toast_queued)) })
+                    add(Triple(like, if (isLiked) Icons.Rounded.Favorite else Icons.Rounded.FavoriteBorder) {
                         scope.launch { catching { app.repository.setLiked(track, !isLiked) }.onFailure { nav.toast(it.readable()) } }
                     })
                     val lib = track.libraryId
-                    if (lib != null && track.albumId != null) add(Triple("Voir l'album", Icons.Rounded.Album) { nav.open(AlbumRoute(lib, track.albumId)) })
-                    if (lib != null && track.artistId != null) add(Triple("Voir l'artiste", Icons.Rounded.Person) { nav.open(ArtistRoute(lib, track.artistId)) })
+                    if (lib != null && track.albumId != null) add(Triple(viewAlbum, Icons.Rounded.Album) { nav.open(AlbumRoute(lib, track.albumId)) })
+                    if (lib != null && track.artistId != null) add(Triple(viewArtist, Icons.Rounded.Person) { nav.open(ArtistRoute(lib, track.artistId)) })
                 }
                 actions.forEachIndexed { i, (label, icon, action) ->
                     MenuLine(label, icon, if (i == 0) Modifier.focusRequester(first) else Modifier) { onDismiss(); action() }

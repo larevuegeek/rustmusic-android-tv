@@ -1,5 +1,6 @@
 package dev.rustmusic.android.ui.player
 
+import android.text.format.DateFormat
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
@@ -34,6 +35,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -43,6 +45,7 @@ import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.State
 import androidx.compose.foundation.Canvas
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import dev.rustmusic.android.R
 import dev.rustmusic.android.app
 import dev.rustmusic.android.ui.components.BlurredArtwork
 import dev.rustmusic.android.ui.theme.Rm
@@ -63,7 +66,8 @@ import java.util.Locale
  */
 @Composable
 fun AmbientScreen() {
-    val app = LocalContext.current.app
+    val context = LocalContext.current
+    val app = context.app
     val state by app.player.state.collectAsStateWithLifecycle()
     val track = state.current ?: return
 
@@ -90,8 +94,10 @@ fun AmbientScreen() {
         Box(Modifier.fillMaxSize().background(Brush.radialGradient(listOf(Color.Black.copy(alpha = 0.15f), Color.Black.copy(alpha = 0.65f)))))
 
         Column(Modifier.align(Alignment.TopEnd).padding(top = 40.dp + shift.dp, end = 56.dp - shift.dp), horizontalAlignment = Alignment.End) {
-            Text(SimpleDateFormat("HH:mm", Locale.FRANCE).format(Date(now)), color = SoftWhite, style = mono(34.sp))
-            Text(SimpleDateFormat("EEEE d MMMM", Locale.FRANCE).format(Date(now)), color = SoftWhite.copy(alpha = 0.6f), style = sora(12.sp))
+            // Au format du téléviseur : sa langue, et son réglage 12 h / 24 h pour l'heure
+            Text(DateFormat.getTimeFormat(context).format(Date(now)), color = SoftWhite, style = mono(34.sp))
+            val locale = Locale.getDefault()
+            Text(SimpleDateFormat(DateFormat.getBestDateTimePattern(locale, "EEEEdMMMM"), locale).format(Date(now)), color = SoftWhite.copy(alpha = 0.6f), style = sora(12.sp))
         }
 
         Row(Modifier.align(Alignment.BottomStart).padding(start = 56.dp + shift.dp, bottom = 56.dp + shift.dp), verticalAlignment = Alignment.Bottom) {
@@ -109,7 +115,7 @@ fun AmbientScreen() {
         }
 
         Text(
-            "Appuyez sur une touche pour revenir", Modifier.align(Alignment.BottomEnd).padding(end = 56.dp, bottom = 56.dp),
+            stringResource(R.string.ambient_press_to_return), Modifier.align(Alignment.BottomEnd).padding(end = 56.dp, bottom = 56.dp),
             color = SoftWhite.copy(alpha = 0.45f), style = sora(11.5.sp),
         )
     }

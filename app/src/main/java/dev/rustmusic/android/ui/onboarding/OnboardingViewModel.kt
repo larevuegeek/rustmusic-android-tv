@@ -3,6 +3,7 @@ package dev.rustmusic.android.ui.onboarding
 import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import dev.rustmusic.android.R
 import dev.rustmusic.android.app
 import dev.rustmusic.android.data.LoginData
 import dev.rustmusic.android.data.LoginRequest
@@ -13,6 +14,7 @@ import dev.rustmusic.android.data.TwoFactorRequest
 import dev.rustmusic.android.data.catching
 import dev.rustmusic.android.data.readable
 import dev.rustmusic.android.data.unwrap
+import dev.rustmusic.android.text
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -114,7 +116,7 @@ class OnboardingViewModel(application: Application) : AndroidViewModel(applicati
     /** Choisir un serveur : on vérifie qu'il répond, puis on demande le code d'appairage. */
     fun connect(raw: String) = run {
         val (url, info) = app.client.probe(raw)
-        if (!info.installed) error("Ce serveur n'est pas encore installé : terminez l'installation depuis son interface web.")
+        if (!info.installed) error(text(R.string.connect_err_not_installed))
         useServer(url, info.name)
         go(Step.Pair(url, info.name))
     }
@@ -135,7 +137,7 @@ class OnboardingViewModel(application: Application) : AndroidViewModel(applicati
 
     /** Code saisi, ou QR code : `rustmusic://pair?url=…&id=…&code=…`. */
     fun pair(url: String?, code: String) = run {
-        val server = url ?: app.store.current.serverUrl ?: error("Choisissez d'abord un serveur")
+        val server = url ?: app.store.current.serverUrl ?: error(text(R.string.connect_err_choose_server))
         val (normalized, info) = app.client.probe(server)
         useServer(normalized, info.name)
         handle(app.client.api.claimPairing(PairingClaimRequest(code.trim())).unwrap())
@@ -146,7 +148,7 @@ class OnboardingViewModel(application: Application) : AndroidViewModel(applicati
             go(Step.TwoFactor(app.store.current.serverUrl ?: "", data.challenge))
             return
         }
-        val session = data.session ?: error("Le serveur n'a pas ouvert de session pour l'application")
+        val session = data.session ?: error(text(R.string.connect_err_no_session))
         app.repository.clearCaches()
         // Les jetons servent à lire le compte ; s'il ne répond pas, on les retire aussitôt :
         // pas de session à moitié ouverte (jetons sans profil) laissée derrière une erreur
@@ -166,7 +168,7 @@ class OnboardingViewModel(application: Application) : AndroidViewModel(applicati
     private suspend fun pickProfiles() {
         val me = app.repository.me()
         when {
-            me.profils.isEmpty() -> error("Aucun profil d'écoute sur ce compte")
+            me.profils.isEmpty() -> error(text(R.string.connect_err_no_profile))
             me.profils.size == 1 -> choose(me.profils.first())
             else -> go(Step.Profiles(me.profils))
         }

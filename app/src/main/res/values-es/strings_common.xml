@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Textes communs : erreurs, durées, tailles, pluriels de base -->
+<resources>
+    <string name="common_err_server">Error del servidor</string>
+    <string name="common_err_session">Sesión caducada, vuelve a iniciar sesión</string>
+    <string name="common_err_denied">Acceso denegado</string>
+    <string name="common_err_not_found">No encontrado</string>
+    <string name="common_err_busy">Servidor ocupado, inténtalo de nuevo en un momento</string>
+    <string name="common_err_server_code">Error del servidor (%1$d)</string>
+    <string name="common_err_unreachable">No se puede conectar con el servidor. Comprueba tu conexión.</string>
+    <string name="common_err_unexpected">Error inesperado</string>
+    <string name="common_err_refused">Solicitud rechazada</string>
+    <string name="common_err_empty">Respuesta vacía</string>
+    <string name="common_dur_min">%1$d min</string>
+    <string name="common_dur_h_min">%1$d h %2$d min</string>
+    <string name="common_dur_h_compact">%1$d h %2$02d</string>
+    <string name="common_dur_d_h">%1$d d %2$d h</string>
+    <string name="common_size_empty">Vacío</string>
+    <string name="common_size_under_mb">&lt; 1 MB</string>
+    <string-array name="common_size_units"><item>B</item><item>KB</item><item>MB</item><item>GB</item><item>TB</item></string-array>
+    <plurals name="common_tracks"><item quantity="one">%1$s canción</item><item quantity="other">%1$s canciones</item><item quantity="many">%1$s canciones</item></plurals>
+    <plurals name="common_albums"><item quantity="one">%1$s álbum</item><item quantity="other">%1$s álbumes</item><item quantity="many">%1$s álbumes</item></plurals>
+    <plurals name="common_artists"><item quantity="one">%1$s artista</item><item quantity="other">%1$s artistas</item><item quantity="many">%1$s artistas</item></plurals>
+    <plurals name="common_playlists"><item quantity="one">%1$s playlist</item><item quantity="other">%1$s playlists</item><item quantity="many">%1$s playlists</item></plurals>
+</resources>

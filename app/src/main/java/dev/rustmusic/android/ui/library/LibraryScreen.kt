@@ -40,10 +40,14 @@ import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.annotation.StringRes
+import dev.rustmusic.android.R
 import dev.rustmusic.android.app
 import dev.rustmusic.android.data.Album
 import dev.rustmusic.android.data.Artist
@@ -61,10 +65,10 @@ import dev.rustmusic.android.ui.LocalNav
 import dev.rustmusic.android.ui.PlaylistRoute
 import dev.rustmusic.android.ui.components.Load
 import dev.rustmusic.android.ui.components.formatCount
-import dev.rustmusic.android.ui.components.plural
 import dev.rustmusic.android.ui.components.quality
 import dev.rustmusic.android.ui.components.rememberLoad
 import dev.rustmusic.android.ui.components.rememberSessionKey
+import dev.rustmusic.android.text
 import dev.rustmusic.android.ui.theme.NightInk
 import dev.rustmusic.android.ui.theme.Rm
 import dev.rustmusic.android.ui.theme.SoftWhite
@@ -83,12 +87,14 @@ import dev.rustmusic.android.ui.tv.remembered
 import dev.rustmusic.android.ui.tv.sora
 import dev.rustmusic.android.ui.tv.titleStyle
 
-private val Tabs = listOf("Albums", "Artistes", "Playlists", "Genres")
+private val Tabs = listOf(R.string.library_tab_albums, R.string.library_tab_artists, R.string.library_tab_playlists, R.string.library_tab_genres)
 
 /** Côté d'une pochette de la grille : six colonnes entre le menu et la marge de droite. */
 private val Cell = 112.dp
 
-private enum class AlbumSort(val label: String) { Title("Titre"), Artist("Artiste"), Year("Année"), Added("Ajout récent") }
+private enum class AlbumSort(@StringRes val label: Int) {
+    Title(R.string.library_sort_title), Artist(R.string.library_sort_artist), Year(R.string.library_sort_year), Added(R.string.library_sort_added),
+}
 
 /** La bibliothèque : des onglets en texte (on change d'onglet en s'y arrêtant), puis une grille. */
 @Composable
@@ -118,10 +124,10 @@ fun LibraryScreen(initialTab: Int) {
 @Composable
 private fun Header(tab: Int, onTab: (Int) -> Unit, memory: dev.rustmusic.android.ui.tv.FocusMemory, @Suppress("UNUSED_PARAMETER") key: String, trailing: (@Composable () -> Unit)? = null) {
     Column(Modifier.fillMaxWidth().padding(top = ContentTop, bottom = 10.dp)) {
-        Text("Bibliothèque", color = SoftWhite, style = titleStyle(30.sp))
+        Text(stringResource(R.string.library_title), color = SoftWhite, style = titleStyle(30.sp))
         Row(Modifier.fillMaxWidth().padding(top = 10.dp), verticalAlignment = Alignment.CenterVertically) {
             Tabs.forEachIndexed { i, label ->
-                TabLabel(label, i == tab, Modifier.remembered(memory, "tab:$i").onFocusChanged { if (it.isFocused && tab != i) onTab(i) }) { onTab(i) }
+                TabLabel(stringResource(label), i == tab, Modifier.remembered(memory, "tab:$i").onFocusChanged { if (it.isFocused && tab != i) onTab(i) }) { onTab(i) }
             }
             Spacer(Modifier.weight(1f))
             trailing?.invoke()
@@ -151,8 +157,8 @@ private fun SortButton(sort: AlbumSort, onClick: () -> Unit) {
     TvFocusable(onClick, Modifier, RoundedCornerShape(18.dp), focusedScale = 1.05f) { focused ->
         Row(Modifier.background(if (focused) FocusFill else Color.White.copy(alpha = 0.08f)).padding(horizontal = 14.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
             Icon(Icons.Rounded.SwapVert, null, Modifier.size(16.dp), tint = if (focused) OnFocus else Dim)
-            Text("Tri : ", Modifier.padding(start = 6.dp), color = if (focused) OnFocus else Dim, style = sora(13.sp))
-            Text(sort.label, color = if (focused) OnFocus else Rm.colors.accentText, style = sora(13.sp, FontWeight.SemiBold))
+            Text(stringResource(R.string.library_sort_prefix), Modifier.padding(start = 6.dp), color = if (focused) OnFocus else Dim, style = sora(13.sp))
+            Text(stringResource(sort.label), color = if (focused) OnFocus else Rm.colors.accentText, style = sora(13.sp, FontWeight.SemiBold))
         }
     }
 }
@@ -180,7 +186,7 @@ private fun <T> Grid(
             is Load.Failed -> item(key = "error", span = { GridItemSpan(maxLineSpan) }) { Box(Modifier.height(300.dp)) { StatusScreen(message = s.message, onRetry = load.reload) } }
             is Load.Ok -> when (val message = empty?.invoke(s.value)) {
                 null -> content(s.value)
-                else -> item(key = "empty", span = { GridItemSpan(maxLineSpan) }) { Box(Modifier.height(300.dp)) { StatusScreen(message = message, title = "Rien ici") } }
+                else -> item(key = "empty", span = { GridItemSpan(maxLineSpan) }) { Box(Modifier.height(300.dp)) { StatusScreen(message = message, title = stringResource(R.string.library_empty_title)) } }
             }
         }
     }
@@ -202,10 +208,10 @@ private fun AlbumsGrid(state: androidx.compose.foundation.lazy.grid.LazyGridStat
             }
         }
     }
-    Grid(state, load, empty = { if (it.isEmpty()) "Aucun album dans cette bibliothèque." else null }, header = {
+    Grid(state, load, empty = { if (it.isEmpty()) text(R.string.library_empty_albums) else null }, header = {
         Column {
             header()
-            sorted?.let { Text(plural(it.size.toLong(), "album", "albums"), Modifier.padding(bottom = 6.dp), color = Dim, style = sora(12.5.sp)) }
+            sorted?.let { Text(pluralStringResource(R.plurals.common_albums, it.size, formatCount(it.size.toLong())), Modifier.padding(bottom = 6.dp), color = Dim, style = sora(12.5.sp)) }
         }
     }) { _ ->
         items(sorted.orEmpty(), key = { it.id }) { a ->
@@ -224,10 +230,10 @@ private fun ArtistsGrid(state: androidx.compose.foundation.lazy.grid.LazyGridSta
     val app = LocalContext.current.app
     val nav = LocalNav.current
     val load = rememberLoad("lib-artists") { app.repository.libraryId() to app.repository.artists().sortedBy { it.name.lowercase() } }
-    Grid(state, load, header, empty = { if (it.second.isEmpty()) "Aucun artiste dans cette bibliothèque." else null }) { (lib, artists): Pair<Long, List<Artist>> ->
+    Grid(state, load, header, empty = { if (it.second.isEmpty()) text(R.string.library_empty_artists) else null }) { (lib, artists): Pair<Long, List<Artist>> ->
         items(artists, key = { it.id }) { a ->
             CoverCard(
-                a.thumbnailPath, a.name, a.name, plural(a.totalAlbums, "album", "albums"),
+                a.thumbnailPath, a.name, a.name, pluralStringResource(R.plurals.common_albums, a.totalAlbums.toInt(), formatCount(a.totalAlbums)),
                 onClick = { nav.open(ArtistRoute(lib, a.id)) },
                 modifier = Modifier.remembered(memory, "artist:${a.id}"),
                 size = Cell, round = true,
@@ -249,7 +255,7 @@ private fun PlaylistsGrid(state: androidx.compose.foundation.lazy.grid.LazyGridS
         }
         items(playlists, key = { it.id }) { p ->
             CoverCard(
-                p.cover, p.name, p.name, plural(p.trackCount, "titre", "titres"),
+                p.cover, p.name, p.name, pluralStringResource(R.plurals.common_tracks, p.trackCount.toInt(), formatCount(p.trackCount)),
                 onClick = { nav.open(PlaylistRoute(p.id)) },
                 modifier = Modifier.remembered(memory, "playlist:${p.id}"),
                 size = Cell, covers = covers["playlist:${p.id}"],
@@ -267,8 +273,11 @@ private fun LikedCard(count: Int, modifier: Modifier, onClick: () -> Unit) {
                 Modifier.size(Cell).background(Brush.linearGradient(listOf(Color(0xFF22C55E), Color(0xFF0E5E2E))), RoundedCornerShape(12.dp)),
                 contentAlignment = Alignment.Center,
             ) { Icon(Icons.Rounded.Favorite, null, Modifier.size(42.dp), tint = Color.White) }
-            Text("Titres aimés", Modifier.padding(top = 8.dp), color = SoftWhite, style = sora(12.5.sp, FontWeight.SemiBold), maxLines = 1)
-            Text(if (count > 0) plural(count.toLong(), "titre", "titres") else "Vos favoris", color = SoftWhite.copy(alpha = 0.6f), style = sora(11.sp), maxLines = 1)
+            Text(stringResource(R.string.library_liked_title), Modifier.padding(top = 8.dp), color = SoftWhite, style = sora(12.5.sp, FontWeight.SemiBold), maxLines = 1)
+            Text(
+                if (count > 0) pluralStringResource(R.plurals.common_tracks, count, formatCount(count.toLong())) else stringResource(R.string.library_your_favorites),
+                color = SoftWhite.copy(alpha = 0.6f), style = sora(11.sp), maxLines = 1,
+            )
         }
     }
 }
@@ -286,10 +295,10 @@ private fun GenresGrid(state: androidx.compose.foundation.lazy.grid.LazyGridStat
             genres.filter { it.tracks > 0 }.sortedByDescending { it.tracks }.map { it to genreCovers(albums, it.name, 4) }
         }
     }
-    Grid(state, load, header, empty = { if (it.isEmpty()) "Aucun genre dans cette bibliothèque." else null }) { genres: List<Pair<GenreMix, List<String>>> ->
+    Grid(state, load, header, empty = { if (it.isEmpty()) text(R.string.library_empty_genres) else null }) { genres: List<Pair<GenreMix, List<String>>> ->
         items(genres, key = { it.first.name }) { (g, covers) ->
             CoverCard(
-                covers.firstOrNull(), g.name, g.name, "${formatCount(g.tracks)} titres",
+                covers.firstOrNull(), g.name, g.name, pluralStringResource(R.plurals.common_tracks, g.tracks.toInt(), formatCount(g.tracks)),
                 onClick = { nav.open(GenreRoute(g.name)) },
                 modifier = Modifier.remembered(memory, "genre:${g.name}"),
                 size = Cell, covers = covers.takeIf { it.size >= 4 },

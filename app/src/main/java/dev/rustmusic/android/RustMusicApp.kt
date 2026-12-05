@@ -48,6 +48,7 @@ class RustMusicApp : Application(), SingletonImageLoader.Factory {
 
     override fun onCreate() {
         super.onCreate()
+        Texts.context = this
         container = AppContainer(this)
         // Le cache d'écoute lit son index sur disque à l'ouverture : le faire ici, hors du thread
         // principal, plutôt qu'au premier morceau lancé

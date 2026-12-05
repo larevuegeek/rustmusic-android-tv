@@ -1,5 +1,6 @@
 package dev.rustmusic.android.playback
 
+import dev.rustmusic.android.R
 import dev.rustmusic.android.data.ApiClient
 import dev.rustmusic.android.data.Envelope
 import dev.rustmusic.android.data.NetworkDevice
@@ -17,6 +18,7 @@ import dev.rustmusic.android.data.Track
 import dev.rustmusic.android.data.catching
 import dev.rustmusic.android.data.readable
 import dev.rustmusic.android.data.unwrap
+import dev.rustmusic.android.text
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -258,7 +260,7 @@ internal class RemoteOutput(
     }
 
     private fun unavailable() {
-        feed.errors.tryEmit("Pas disponible pendant l'écoute sur ${_device.value?.name ?: "un appareil du réseau"}")
+        feed.errors.tryEmit(text(R.string.playback_remote_unavailable, _device.value?.name ?: text(R.string.playback_remote_device_fallback)))
     }
 
     /** Lance [tracks] sur l'appareil à partir de [start] ; lève l'erreur du serveur s'il refuse. */

@@ -7,11 +7,13 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.navigation.NavHostController
 import dev.rustmusic.android.AppContainer
+import dev.rustmusic.android.R
 import dev.rustmusic.android.data.Mix
 import dev.rustmusic.android.data.Profil
 import dev.rustmusic.android.data.Track
 import dev.rustmusic.android.data.catching
 import dev.rustmusic.android.data.readable
+import dev.rustmusic.android.text
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -87,7 +89,7 @@ class TvNavigator(
 
     /** Lance [tracks] et ouvre le lecteur. */
     fun play(tracks: List<Track>, index: Int = 0, shuffle: Boolean = false, positionMs: Long = 0, openPlayer: Boolean = true) {
-        if (tracks.isEmpty()) { toast("Rien à lire ici"); return }
+        if (tracks.isEmpty()) { toast(text(R.string.nav_nothing_to_play)); return }
         app.player.play(tracks, index, shuffle, positionMs)
         if (openPlayer) open(PlayerRoute)
     }
