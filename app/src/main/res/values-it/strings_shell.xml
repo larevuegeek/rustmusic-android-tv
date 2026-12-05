@@ -98,6 +98,11 @@
     <string name="settings_logout_confirm_text">Verrà rimossa dai dispositivi connessi del tuo account. Servirà un nuovo codice per ricollegarla.</string>
     <string name="settings_logout_confirm">Scollega</string>
     <string name="settings_cancel">Annulla</string>
+    <string name="settings_group_about">Informazioni</string>
+    <string name="settings_privacy_policy">Informativa sulla privacy</string>
+    <string name="settings_privacy_url">https://rustmusic.dev/it/privacy/apps</string>
+    <string name="settings_privacy_text">RustMusic comunica solo con il tuo server: niente statistiche, niente pubblicità, nessun tracciamento. L\'informativa completa è a questo indirizzo:</string>
+    <string name="settings_privacy_open">Apri nel browser</string>
 
     <!-- Menu latéral -->
     <string name="rail_listen">Ascolta</string>

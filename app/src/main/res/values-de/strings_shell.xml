@@ -98,6 +98,11 @@
     <string name="settings_logout_confirm_text">Er wird aus den verbundenen Geräten deines Kontos entfernt. Zum erneuten Verbinden brauchst du einen neuen Code.</string>
     <string name="settings_logout_confirm">Abmelden</string>
     <string name="settings_cancel">Abbrechen</string>
+    <string name="settings_group_about">Über</string>
+    <string name="settings_privacy_policy">Datenschutzerklärung</string>
+    <string name="settings_privacy_url">https://rustmusic.dev/de/privacy/apps</string>
+    <string name="settings_privacy_text">RustMusic kommuniziert nur mit deinem Server: keine Statistiken, keine Werbung, kein Tracking. Die vollständige Erklärung findest du unter dieser Adresse:</string>
+    <string name="settings_privacy_open">Im Browser öffnen</string>
 
     <!-- Menu latéral -->
     <string name="rail_listen">Hören</string>

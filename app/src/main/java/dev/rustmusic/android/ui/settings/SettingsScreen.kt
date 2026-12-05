@@ -1,5 +1,7 @@
 package dev.rustmusic.android.ui.settings
 
+import android.content.Intent
+import android.net.Uri
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -95,6 +97,7 @@ fun SettingsScreen() {
     val libraries = rememberLoad("settings-libs", library = false) { app.repository.libraries() }
     var choice by remember { mutableStateOf<Choice?>(null) }
     var confirmLogout by remember { mutableStateOf(false) }
+    var showPrivacy by remember { mutableStateOf(false) }
     LaunchedEffect(Unit) { memory.restore("profil") }
 
     Box(Modifier.fillMaxSize().background(NightInk)) {
@@ -192,14 +195,19 @@ fun SettingsScreen() {
                         }
                     }
                 }
+                item { Group(stringResource(R.string.settings_group_about)) }
                 item {
-                    Text(stringResource(R.string.settings_version, BuildConfig.VERSION_NAME), Modifier.padding(top = 30.dp), color = Faint, style = mono(11.sp))
+                    SettingLine(stringResource(R.string.settings_privacy_policy), "rustmusic.dev", Modifier.remembered(memory, "privacy")) { showPrivacy = true }
+                }
+                item {
+                    Text(stringResource(R.string.settings_version, BuildConfig.VERSION_NAME), Modifier.padding(top = 22.dp), color = Faint, style = mono(11.sp))
                 }
             }
         }
     }
 
     choice?.let { c -> ChoiceDialog(c) { choice = null } }
+    if (showPrivacy) PrivacyDialog { showPrivacy = false }
     if (confirmLogout) ConfirmDialog(
         stringResource(R.string.settings_logout_confirm_title), stringResource(R.string.settings_logout_confirm_text),
         stringResource(R.string.settings_logout_confirm), onDismiss = { confirmLogout = false },
@@ -261,6 +269,45 @@ private fun ChoiceDialog(c: Choice, onDismiss: () -> Unit) {
             androidx.compose.runtime.withFrameNanos { }
             runCatching { requesters.getOrNull(c.selected.coerceAtLeast(0))?.requestFocus() }
         }
+    }
+}
+
+/**
+ * Politique de confidentialité : un résumé et l'adresse en clair, à ouvrir sur un téléphone ou
+ * un ordinateur ; le bouton du navigateur n'apparaît que si la TV en a un.
+ */
+@Composable
+private fun PrivacyDialog(onDismiss: () -> Unit) {
+    val context = LocalContext.current
+    val url = stringResource(R.string.settings_privacy_url)
+    val intent = remember(url) {
+        Intent(Intent.ACTION_VIEW, Uri.parse(url)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+    }
+    val hasBrowser = remember(intent) { intent.resolveActivity(context.packageManager) != null }
+    val first = remember { FocusRequester() }
+    Dialog(onDismiss, DialogProperties(usePlatformDefaultWidth = false)) {
+        Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.6f)), contentAlignment = Alignment.Center) {
+            Column(Modifier.width(560.dp).background(Color(0xF2131715), RoundedCornerShape(24.dp)).padding(26.dp)) {
+                Text(stringResource(R.string.settings_privacy_policy), color = SoftWhite, style = titleStyle(22.sp))
+                Text(stringResource(R.string.settings_privacy_text), Modifier.padding(top = 10.dp), color = Dim, style = sora(14.sp, line = 21.sp))
+                Text(
+                    url.removePrefix("https://"), Modifier.padding(top = 14.dp),
+                    color = Rm.colors.accentText, style = mono(17.sp),
+                )
+                Row(Modifier.padding(top = 22.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    if (hasBrowser) dev.rustmusic.android.ui.tv.TvButton(
+                        stringResource(R.string.settings_privacy_open),
+                        { runCatching { context.startActivity(intent) }; onDismiss() },
+                        Modifier.focusRequester(first), kind = dev.rustmusic.android.ui.tv.ButtonKind.Accent,
+                    )
+                    dev.rustmusic.android.ui.tv.TvButton(
+                        stringResource(R.string.player_close), onDismiss,
+                        if (hasBrowser) Modifier else Modifier.focusRequester(first),
+                    )
+                }
+            }
+        }
+        LaunchedEffect(Unit) { androidx.compose.runtime.withFrameNanos { }; runCatching { first.requestFocus() } }
     }
 }
 
