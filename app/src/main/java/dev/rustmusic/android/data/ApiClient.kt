@@ -3,6 +3,7 @@ package dev.rustmusic.android.data
 import android.os.Build
 import dev.rustmusic.android.BuildConfig
 import dev.rustmusic.android.R
+import dev.rustmusic.android.data.demo.DemoServer
 import dev.rustmusic.android.text
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -45,7 +46,7 @@ const val SUPPORTED_CODECS = "flac,mp3,aac,vorbis,opus,wav"
  * même Retrofit sert même quand on change de serveur. Le jeton d'accès (15 min) est renouvelé
  * sur un 401 avec le refresh token, qui tourne à chaque renouvellement.
  */
-class ApiClient(private val store: SessionStore, val reach: Reachability, cacheDir: File) {
+class ApiClient(private val store: SessionStore, val reach: Reachability, cacheDir: File, private val demo: DemoServer) {
 
     private val _signedOut = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
     /** Émis quand la session est révoquée côté serveur : retour à l'écran de connexion. */
@@ -152,6 +153,7 @@ class ApiClient(private val store: SessionStore, val reach: Reachability, cacheD
     /** Le serveur répond-il ? (pour la sonde de [Reachability]) */
     suspend fun ping(): Boolean = withContext(Dispatchers.IO) {
         val base = server() ?: return@withContext false
+        if (base.host == DemoServer.HOST) return@withContext true
         catching { bare.newCall(serverInfoRequest(base)).execute().use { it.isSuccessful } }.getOrDefault(false)
     }
 
@@ -269,6 +271,8 @@ class ApiClient(private val store: SessionStore, val reach: Reachability, cacheD
         .readTimeout(30, TimeUnit.SECONDS)
         .cache(Cache(cacheDir.resolve("http"), 50L * 1024 * 1024))
         .addInterceptor(rewriteHost)
+        // Mode démo : le serveur intégré répond avant tout le reste (ni cache, ni réseau)
+        .addInterceptor(demo)
         .addInterceptor(offlineFallback)
         .addInterceptor(reachReport)
         .addInterceptor(headers)

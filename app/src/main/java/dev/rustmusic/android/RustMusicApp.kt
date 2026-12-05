@@ -11,6 +11,7 @@ import coil3.memory.MemoryCache
 import coil3.network.okhttp.OkHttpNetworkFetcherFactory
 import coil3.request.crossfade
 import dev.rustmusic.android.data.ApiClient
+import dev.rustmusic.android.data.demo.DemoServer
 import dev.rustmusic.android.data.Reachability
 import dev.rustmusic.android.data.Repository
 import dev.rustmusic.android.data.SessionStore
@@ -32,7 +33,7 @@ class AppContainer(context: Context) {
     val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     val store = SessionStore(context)
     val reach = Reachability(context)
-    val client = ApiClient(store, reach, context.cacheDir)
+    val client = ApiClient(store, reach, context.cacheDir, DemoServer(context.assets))
     /** Ouvert hors du thread principal au lancement ([RustMusicApp.onCreate]) ; `lazy` le garde unique. */
     val audioCache by lazy { AudioCache(context, store.current.audioCacheMb * 1024L * 1024L) }
     val repository = Repository(client, store, context.filesDir.resolve("offline"))

@@ -114,4 +114,11 @@
 
     <!-- Navigation -->
     <string name="nav_nothing_to_play">Nothing to play here</string>
+
+    <!-- Mode démo -->
+    <string name="connect_demo">No server? Try the demo</string>
+    <string name="demo_server_name">RustMusic Demo</string>
+    <string name="demo_user">Guest</string>
+    <string name="demo_library">Demo library</string>
+    <string name="demo_unavailable">Not available in demo mode</string>
 </resources>

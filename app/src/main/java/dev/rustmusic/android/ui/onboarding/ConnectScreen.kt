@@ -29,6 +29,7 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.Backspace
 import androidx.compose.material.icons.rounded.Dns
+import androidx.compose.material.icons.rounded.PlayCircle
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
@@ -171,6 +172,19 @@ private fun PairStep(step: Step.Pair, state: OnboardingState, vm: OnboardingView
                     stringResource(R.string.connect_with_password), Modifier.background(if (focused) FocusFill else Color.Transparent).padding(horizontal = 12.dp, vertical = 7.dp),
                     color = if (focused) OnFocus else Dim, style = sora(13.sp, FontWeight.SemiBold),
                 )
+            }
+            // Sans serveur : une bibliothèque de démonstration, intégrée à l'app
+            TvFocusable({ vm.startDemo() }, Modifier.padding(top = 4.dp), RoundedCornerShape(16.dp), focusedScale = 1.04f) { focused ->
+                Row(
+                    Modifier.background(if (focused) FocusFill else Color.Transparent).padding(horizontal = 12.dp, vertical = 7.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Icon(Icons.Rounded.PlayCircle, null, Modifier.size(16.dp), tint = if (focused) OnFocus else Rm.colors.accentText)
+                    Text(
+                        stringResource(R.string.connect_demo), Modifier.padding(start = 7.dp),
+                        color = if (focused) OnFocus else Dim, style = sora(13.sp, FontWeight.SemiBold),
+                    )
+                }
             }
         }
         Column(

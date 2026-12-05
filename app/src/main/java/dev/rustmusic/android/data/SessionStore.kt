@@ -1,6 +1,7 @@
 package dev.rustmusic.android.data
 
 import android.content.Context
+import dev.rustmusic.android.data.demo.DemoServer
 import androidx.annotation.StringRes
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
@@ -156,6 +157,8 @@ class SessionStore(private val context: Context) {
     fun updateBlocking(transform: (Session) -> Session) = runBlocking { update(transform) }
 
     suspend fun signOut() = update {
-        it.copy(accessToken = null, refreshToken = null, sessionId = null, profilId = null, libraryId = null)
+        val signedOut = it.copy(accessToken = null, refreshToken = null, sessionId = null, profilId = null, libraryId = null)
+        // Sortir de la démo : l'accueil ne doit pas reproposer son adresse factice
+        if (it.serverUrl == DemoServer.URL) signedOut.copy(serverUrl = null, serverName = null) else signedOut
     }
 }

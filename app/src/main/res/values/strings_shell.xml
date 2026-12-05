@@ -114,4 +114,11 @@
 
     <!-- Navigation -->
     <string name="nav_nothing_to_play">Rien à lire ici</string>
+
+    <!-- Mode démo -->
+    <string name="connect_demo">Pas de serveur ? Essayer la démo</string>
+    <string name="demo_server_name">Démo RustMusic</string>
+    <string name="demo_user">Invité</string>
+    <string name="demo_library">Bibliothèque de démo</string>
+    <string name="demo_unavailable">Indisponible en mode démo</string>
 </resources>

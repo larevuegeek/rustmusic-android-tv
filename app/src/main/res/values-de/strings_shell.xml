@@ -114,4 +114,11 @@
 
     <!-- Navigation -->
     <string name="nav_nothing_to_play">Hier gibt es nichts abzuspielen</string>
+
+    <!-- Mode démo -->
+    <string name="connect_demo">Kein Server? Probier die Demo aus</string>
+    <string name="demo_server_name">RustMusic-Demo</string>
+    <string name="demo_user">Gast</string>
+    <string name="demo_library">Demo-Bibliothek</string>
+    <string name="demo_unavailable">Im Demomodus nicht verfügbar</string>
 </resources>
